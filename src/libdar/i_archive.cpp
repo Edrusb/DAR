@@ -168,7 +168,7 @@ namespace libdar
 				// we record it and will pass it to open the main archive, below
 				// else ref_slice_header stays equal to nullptr
 			    if(! options.get_ignore_external_slice_header())
-				if(ref_ver.get_slice_header() != nullptr
+				if(ref_ver.get_ref_slice_header() != nullptr
 				   && ref_ver.get_ref_header_version() != nullptr)
 				{
 				    ref_header = &ref_ver;
@@ -1699,7 +1699,7 @@ namespace libdar
 	    while(isol_data_name == cat->get_data_name());
 	    internal_name = isol_data_name;
 
-	    if(ver.get_ref_header_version() == nullptr ^ ver.get_slice_header() == nullptr)
+	    if(ver.get_ref_header_version() == nullptr ^ ver.get_ref_slice_header() == nullptr)
 		throw SRC_BUG;
 		// if not both are nullptr nor both non-nullptr, this is a bug.
 
@@ -1714,8 +1714,8 @@ namespace libdar
 	    }
 
 		// same principle but applied to the slice header
-	    if(ver.get_slice_header() != nullptr)
-		ref_slicing = ver.get_slice_header();
+	    if(ver.get_ref_slice_header() != nullptr)
+		ref_slicing = ver.get_ref_slice_header();
 
 
 	    macro_tools_create_layers(get_pointer(),
@@ -2049,9 +2049,9 @@ namespace libdar
 
 	if(only_contains_an_isolated_catalogue())
 	{
-	    if(ver.get_slice_layout() != nullptr)
+	    if(ver.get_ref_slice_layout() != nullptr)
 	    {
-		slicing = *(ver.get_slice_layout());
+		slicing = *(ver.get_ref_slice_layout());
 		return true;
 	    }
 	    else // no slicing of the archive of reference stored in this isolated catalogue's header/trailer

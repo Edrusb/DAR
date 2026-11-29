@@ -107,7 +107,7 @@ namespace libdar
 	    return gettext("none");
     }
 
-    const slice_header* header_version::get_slice_header() const
+    const slice_header* header_version::get_ref_slice_header() const
     {
 	if(only_slice_layout)
 	    return nullptr;
@@ -118,7 +118,7 @@ namespace libdar
 		return nullptr;
     }
 
-    const slice_layout* header_version::get_slice_layout() const
+    const slice_layout* header_version::get_ref_slice_layout() const
     {
 	if(ref_header)
 	    return & ref_header->get_slice_layout();

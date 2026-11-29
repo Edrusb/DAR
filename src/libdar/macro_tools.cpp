@@ -522,7 +522,7 @@ namespace libdar
 
 		if(ref_header != nullptr)
 		{
-		    ref_slice_header = ref_header->get_slice_header();
+		    ref_slice_header = ref_header->get_ref_slice_header();
 		    if(info_details)
 		    {
 			if(ref_slice_header != nullptr)
@@ -1576,10 +1576,10 @@ namespace libdar
 		    if(!utmp)
 			throw Ememory();
 
-		    ver.set_slice_header(utmp);
+		    ver.set_ref_slice_header(utmp);
 		}
 		else
-		    ver.clear_slice_header();
+		    ver.clear_ref_slice_header();
 
 		if(ref_version != nullptr)
 		{
