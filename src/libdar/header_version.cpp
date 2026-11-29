@@ -74,6 +74,21 @@ namespace libdar
 
 	//
 
+    void header_version::set_ref_slice_header(std::unique_ptr<slice_header> & ptr,
+					      std::unique_ptr<last_slice_info> & last_ptr)
+    {
+	ref_header = std::move(ptr);
+	ref_last_slice = std::move(last_ptr);
+	only_slice_layout = false;
+    }
+
+    void header_version::clear_ref_slice_header()
+    {
+	ref_header.reset();
+	last_ptr.reset();
+	only_slice_layout = false;
+    }
+
     void header_version::set_ref_header_version(std::unique_ptr<header_version> & ptr,
 						const infinint & ref_second_terminateur_offset)
     {
@@ -122,6 +137,14 @@ namespace libdar
     {
 	if(ref_header)
 	    return & ref_header->get_slice_layout();
+	else
+	    return nullptr;
+    }
+
+    const last_slice_info* header_version::get_ref_last_slice_info() const
+    {
+	if(ref_last_slice)
+	    return ref_last_slice.get();
 	else
 	    return nullptr;
     }

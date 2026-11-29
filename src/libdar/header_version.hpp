@@ -39,6 +39,7 @@
 #include "memory_file.hpp"
 #include "archive_aux.hpp"
 #include "slice_header.hpp"
+#include "last_slice_info.hpp"
 
 namespace libdar
 {
@@ -79,8 +80,10 @@ namespace libdar
 
 	    /// \note it is used to record the slice format and slicing layout of the archive of reference when it is present
 	    /// \note this replaces and extends the set_slice_layout() as a slice layout is embedded in a header object
-	void set_ref_slice_header(std::unique_ptr<slice_header> & ptr) { ref_header = std::move(ptr); only_slice_layout = false; };
-	void clear_ref_slice_header() { ref_header.reset(); };
+	void set_ref_slice_header(std::unique_ptr<slice_header> & ptr,
+				  std::unique_ptr<last_slice_info> & last_ptr);
+	void clear_ref_slice_header();
+
 
 	    /// the provided header_version object will be dumped with the current header version
 
@@ -119,6 +122,7 @@ namespace libdar
 	memory_file* get_crypted_key() const { return crypted_key; };
 	const slice_header* get_ref_slice_header() const;
 	const slice_layout* get_ref_slice_layout() const; // replaced by get_ref_slice_header() but maintain for old format
+	const last_slice_info* get_ref_last_slice_info() const;
 	const header_version* get_ref_header_version() const { return ref_version.get(); };
 	const infinint & get_ref_second_terminateur_offset() const { return ref_second_term_offset; };
 	bool get_tape_marks() const { return has_tape_marks; };
@@ -144,6 +148,7 @@ namespace libdar
 	crypto_algo sym;         ///< strong encryption algorithm used for symmetrical encryption
 	memory_file *crypted_key;///< optional field containing the asymmetrically ciphered key used for strong encryption ciphering
 	std::unique_ptr<slice_header> ref_header; ///< optional field used in isolated catalogues to record the slice format and slicing layout of their archive of reference
+	std::unique_ptr<last_slice_info> ref_last_slice;  ///< used in isolated_catalogue to record information on the last slice of the reference
 	std::unique_ptr<header_version> ref_version; ///< optional field used in isolated catalogues to record archive format and slice stack of the reference
 	infinint ref_second_term_offset; ///< second terminator offset of the ref (ignored if ref_version is nullptr)
 	bool only_slice_layout;  ///< whether ref_header only has slice_layout information
