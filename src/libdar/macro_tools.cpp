@@ -1147,6 +1147,7 @@ namespace libdar
 
     void macro_tools_create_layers(const shared_ptr<user_interaction> & dialog,
 				   const slice_header* ref_header,
+				   const last_slice_info* ref_last_slice,
 				   const header_version* ref_version,
 				   const infinint & ref_second_terminateur_offset,
 				   const shared_ptr<entrepot> & sauv_path_t,
@@ -1570,16 +1571,28 @@ namespace libdar
 
 		if(ref_header != nullptr)
 		{
+		    if(ref_last_slice == nullptr)
+			throw SRC_BUG;
 		    unique_ptr<slice_header> utmp;
+		    unique_ptr<last_slice_info> lstmp;
 
 		    utmp.reset(new (nothrow) slice_header(*ref_header));
 		    if(!utmp)
 			throw Ememory();
 
-		    ver.set_ref_slice_header(utmp);
+		    lstmp.reset(new (nothrow) last_slice_info(*ref_last_slice));
+		    if(!lstmp)
+			throw Ememory();
+
+		    ver.set_ref_slice_header(utmp, lstmp);
 		}
 		else
+		{
+		    if(ref_last_slice)
+			throw SRC_BUG;
+
 		    ver.clear_ref_slice_header();
+		}
 
 		if(ref_version != nullptr)
 		{

@@ -50,7 +50,7 @@ extern "C"
 #include "tuyau.hpp"
 #include "trivial_sar.hpp"
 #include "proto_compressor.hpp"
-
+#include "last_slice_info.hpp"
 
 #define BUFFER_SIZE 102400
 #ifdef SSIZE_MAX
@@ -179,6 +179,7 @@ namespace libdar
 
 	/// \param[in]  dialog for user interaction
 	/// \param[in]  ref_header if not nullptr the pointed to slice header will be stored in the header/trailer version of the archive
+	/// \param[in]  ref_last_slice must be set if and only if ref_header is not nullptr
 	/// \param[in]  ref_version if not nullptr the pointed to header_version will be stored in header/trailer as header of the reference archive (islotation context)
 	/// \paral[in]  ref_second_terminateur_offset if not null this offset will be stored in the header/trailer as offset of the reference archive (isolation context)
 	/// \param[in]  sauv_path_t where to create the archive
@@ -239,6 +240,7 @@ namespace libdar
 
     extern void macro_tools_create_layers(const std::shared_ptr<user_interaction> & dialog,
 					  const slice_header* ref_header,
+					  const last_slice_info* ref_last_slice,
 					  const header_version* ref_version,
 					  const infinint & ref_second_terminateur_offset,
 					  const std::shared_ptr<entrepot> & sauv_path_t,
