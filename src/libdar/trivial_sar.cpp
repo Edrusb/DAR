@@ -149,6 +149,7 @@ namespace libdar
 	hook_where = where.get_full_path().display();
 	base_url = where.get_url();
 	natural_destruction = true;
+	slice_size = 0;
 
 	    // creating the slice if it does not exist else failing
 	try
@@ -270,6 +271,7 @@ namespace libdar
 	hook_where = "";
 	base_url = "";
 	natural_destruction = true;
+	slice_size = 0;
 
 	set_info_status(CONTEXT_INIT);
 	try
@@ -312,6 +314,7 @@ namespace libdar
 	hook_where = "";
 	base_url = "";
 	natural_destruction = true;
+	slice_size = 0;
 
 	set_info_status(CONTEXT_INIT);
 	try
@@ -355,6 +358,7 @@ namespace libdar
 	hook_where = "";
 	base_url = "";
 	natural_destruction = true;
+	slice_size = 0;
 
 	set_info_status(CONTEXT_LAST_SLICE);
 	init_write(internal_name, data_name, format_07_compatible);
@@ -387,6 +391,40 @@ namespace libdar
 	return reference->skip(pos + offset);
     }
 
+    const infinint & trivial_sar::get_slice_size() const
+    {
+	switch(get_mode())
+	{
+	case gf_read_only:
+	    if(slice_size.is_zero())
+	    {
+		if(get_mode() == gf_read_only)
+		{
+		    trivial_sar *me = const_cast<trivial_sar*>(this);
+		    infinint cur_pos = get_position();
+
+		    if(me == nullptr)
+			throw SRC_BUG;
+
+		    me->skip_to_eof();
+		    me->slice_size = get_position();
+		    me->skip(cur_pos);
+		}
+	    }
+	    return slice_size;
+	case gf_write_only:
+	case gf_read_write:
+	    if(slice_size.is_zero())
+		throw SRC_BUG;
+		// cannot get the slice size in write mode
+		// before the present object is terminated()
+	    return slice_size;
+	default:
+	    throw SRC_BUG;
+	}
+    }
+
+
     void trivial_sar::inherited_terminate()
     {
 	if(reference != nullptr)
@@ -401,6 +439,7 @@ namespace libdar
 	    case gf_read_write:
 		if(!tete.get_format_07_compatibility())
 		    reference->write(&last, 1); // adding the trailing flag
+		slice_size = reference->get_position();
 		break;
 	    default:
 		throw SRC_BUG;
