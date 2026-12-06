@@ -1712,6 +1712,11 @@ PYBIND11_MODULE(libdar, mod)
 	.def("get_asym", &libdar::archive_summary::get_asym)
 	.def("get_signed", &libdar::archive_summary::get_signed)
 	.def("get_tape_marks", &libdar::archive_summary::get_tape_marks)
+	.def("get_in_place", &libdar::archive_summary::get_in_place)
+	.def("get_compression_block_size", &libdar::archive_summary::get_compression_block_size)
+	.def("get_salt", &libdar::archive_summary::get_salt)
+	.def("get_iteration_count", &libdar::archive_summary::get_iteration_count)
+	.def("get_kdf_hash", &libdar::archive_summary::get_kdf_hash)
 	.def("clear", &libdar::archive_summary::clear);
 
 
