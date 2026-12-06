@@ -154,8 +154,8 @@ namespace libdar
         virtual infinint get_position() const override;
 
             /// informational routines
-        bool get_total_file_number(infinint &num) const { num = of_last_file_num; return of_last_file_known; };
-        bool get_last_file_size(infinint &num) const { num = of_last_file_size; return of_last_file_known; };
+	const infinint & get_total_file_number() const { if(!of_last_file_known) throw SRC_BUG; else return of_last_file_num; };
+	const infinint & get_last_file_size() const { if(!of_last_file_known) throw SRC_BUG; else return of_last_file_size; };
 
 	    /// disable execution of user command when destroying the current object
 	void disable_natural_destruction() { natural_destruction = false; };

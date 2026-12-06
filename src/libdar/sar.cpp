@@ -249,10 +249,21 @@ namespace libdar
     void sar::inherited_terminate()
     {
         close_file(true);
-        if(get_mode() != gf_read_only && natural_destruction)
+        if(get_mode() != gf_read_only)
 	{
-	    set_info_status(CONTEXT_LAST_SLICE);
-            hook_execute(of_current);
+	    if(natural_destruction)
+	    {
+		set_info_status(CONTEXT_LAST_SLICE);
+		hook_execute(of_current);
+	    }
+
+	    of_last_file_known = true;
+		// in write mode of_last_file_num is updated
+		// to the higher slice number opened, (possibly
+		// not the latested at that time), but
+		// of_last_slice_known is kept to false
+		// Now that the sar object is terminated,
+		// the recorded slice number *is* the latest
 	}
     }
 
@@ -656,7 +667,7 @@ namespace libdar
 		tmp = of_fd->read(a+lu, sz-lu);
 		if(!slicing.get_format_07_compatibility())
 		{
-			// we must avoir reading the terminal flag
+			// we must avoid reading the terminal flag
 			// when we reach an end of slice
 
 		    if((!size_of_current.is_zero() && of_fd->get_position() == size_of_current)  // eof of slice reached
@@ -849,6 +860,7 @@ namespace libdar
 			throw SRC_BUG;
 
 		    of_fd->write(&flag, 1);
+		    of_last_file_size = of_fd->get_position();
 		}
 	    }
 
@@ -1115,6 +1127,7 @@ namespace libdar
 	bool do_erase = false;
 
 	    // open for writing but succeeds only if this file does NOT already exist
+
 	try
 	{
 	    try
@@ -1291,6 +1304,11 @@ namespace libdar
 
 	if(of_fd == nullptr)
 	    throw SRC_BUG;
+
+	if(num > of_last_file_num)
+	    of_last_file_num = num;
+	    // of_last_file_know is still false, will be
+	    // set to true in inherited_terminate()
 
 	try
 	{
