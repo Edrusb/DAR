@@ -37,6 +37,10 @@ namespace libdar
 	first_slice_size = 0;
 	last_slice_size = 0;
 	slice_number = 0;
+	ref_slice_size = 0;
+	ref_first_slice_size = 0;
+	ref_last_slice_size = 0;
+	ref_slice_number = 0;
 	archive_size = 0;
 	catalog_size = 0;
 	storage_size = 0;
@@ -51,6 +55,7 @@ namespace libdar
 	tape_marks = false;
 	compr_block_size = 0;
 	salt.clear();
+	iteration_count = 0;
 	kdf_hash.clear();
     }
 
