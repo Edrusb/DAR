@@ -89,9 +89,12 @@ namespace libdar
 	    throw Ememory();
 
 	cat = nullptr;
+	exploitable = false;
+	lax_read_mode = options.get_lax();
+	sequential_read = options.get_sequential_read(); // updating the archive object's field
+	known_last_slice_info = false;
 	live_crypto_bs = options.get_crypto_size();
 	live_pass = options.get_crypto_pass();
-
 
 	try
 	{
@@ -102,9 +105,6 @@ namespace libdar
 	    list<signator> tmp1_signatories;
 	    list<signator> tmp2_signatories;
 	    const header_version* ref_header = nullptr;
-
-	    lax_read_mode = options.get_lax();
-	    sequential_read = options.get_sequential_read(); // updating the archive object's field
 	    where->set_location(chem);
 
 	    try
@@ -492,6 +492,11 @@ namespace libdar
         try
         {
 	    cat = nullptr;
+	    exploitable = false;
+	    lax_read_mode = false;   // not used in write mode but good to be set
+	    sequential_read = false; // not used in write mode but good to be set
+	    known_last_slice_info = false;
+	    live_crypto_bs = 0;
 
 	    shared_ptr<entrepot> sauv_path_t = options.get_entrepot();
 	    if(!sauv_path_t)
@@ -512,7 +517,6 @@ namespace libdar
 
 	    try
 	    {
-		sequential_read = false; // updating the archive field
 		(void)op_create_in(oper_create,
 				   tools_relative2absolute_path(fs_root, tools_getcwd()),
 				   sauv_path_t,
@@ -584,7 +588,6 @@ namespace libdar
 				   options.get_sig_magic(),
 				   options.get_never_resave_uncompressed(),
 				   progressive_report);
-		exploitable = false;
 		stack.terminate();
 	    }
 	    catch(...)
@@ -623,6 +626,11 @@ namespace libdar
 	shared_ptr<entrepot> sauv_path_t = options.get_entrepot();
 
 	cat = nullptr;
+	exploitable = false;
+	lax_read_mode = false;    // not used in write mode but good to be set
+	sequential_read = false;  // not used in write mode but good to be set
+	known_last_slice_info = false;
+	live_crypto_bs = 0;
 
 	try
 	{
@@ -634,8 +642,6 @@ namespace libdar
 
 	    try
 	    {
-		exploitable = false;
-		sequential_read = false; // updating the archive field
 
 		    // sanity checks as much as possible to avoid libdar crashing due to bad arguments
 		    // useless arguments are not reported.
@@ -875,6 +881,7 @@ namespace libdar
 	    // gnupg_signed is not used while creating an archive
 	    // slices_header will be set by op_create_in_sub()
 	    // local_cat_size not used while creating an archive
+	known_last_slice_info = false;
 
 	    ////
 	    // initial parameter setup
@@ -1221,8 +1228,8 @@ namespace libdar
     archive_summary archive::i_archive::summary_data()
     {
 	archive_summary ret;
-	infinint sub_slice_size;
-	infinint first_slice_size;
+	infinint sub_slice_size = sl_header.get_slice_layout().other_size;
+	infinint first_slice_size = sl_header.get_slice_layout().first_size;
 	infinint last_slice_size;
 	infinint slice_number;
 	infinint archive_size;
@@ -1244,8 +1251,13 @@ namespace libdar
 
 	    init_catalogue();
 
-	    if(get_sar_param(sub_slice_size, first_slice_size, last_slice_size, slice_number))
+	    fetch_last_slice_info();
+
+	    if(known_last_slice_info)
 	    {
+		last_slice_size = last_slice.get_byte_size();
+		slice_number = last_slice.get_slice_num();
+
 		if(slice_number <= 1)
 		{
 		    sub_slice_size = last_slice_size;
@@ -1255,10 +1267,9 @@ namespace libdar
 		else
 		    archive_size = first_slice_size + (slice_number - 2)*sub_slice_size + last_slice_size;
 	    }
-	    else // not reading from a sar
+	    else // not reading from a sar or trivial_sar
 	    {
 		archive_size = get_level2_size();
-		(void)archive_size.is_zero();
 		sub_slice_size = 0;
 		first_slice_size = 0;
 		last_slice_size = 0;
@@ -1661,12 +1672,22 @@ namespace libdar
 					const archive_options_isolate & options)
     {
 	const header_version* ref_version = &ver;
+	const slice_header* ref_slicing = nullptr;
+	const last_slice_info* ref_last_slice = nullptr;
 	infinint ignored_offset;
 	infinint ref_second_term_offset = second_term_offset;
-	const slice_header* ref_slicing = &sl_header;
 	shared_ptr<entrepot> sauv_path_t = options.get_entrepot();
+
 	if(sauv_path_t == nullptr)
 	    throw Ememory();
+
+	fetch_last_slice_info();
+	if(!known_last_slice_info)
+	    throw SRC_BUG; // we should now know the slicing information
+
+	    // now that fetch_last_slice_info() has updated last_slice:
+	ref_slicing = &sl_header;
+	ref_last_slice = &last_slice;
 
 	sauv_path_t->set_user_ownership(options.get_slice_user_ownership());
 	sauv_path_t->set_group_ownership(options.get_slice_group_ownership());
@@ -1715,11 +1736,16 @@ namespace libdar
 
 		// same principle but applied to the slice header
 	    if(ver.get_ref_slice_header() != nullptr)
+	    {
 		ref_slicing = ver.get_ref_slice_header();
-
+		if(ver.get_ref_last_slice_info() == nullptr)
+		    throw SRC_BUG; // get_last_slice_info() and get_ref_slice_header() should return both nullptr or none of them
+		ref_last_slice = ver.get_ref_last_slice_info();
+	    }
 
 	    macro_tools_create_layers(get_pointer(),
 				      ref_slicing, // either our own slicing or the one stored as reference
+				      ref_last_slice, // last slice info in complement of the previous args (ref_slicing)
 				      ref_version, // either points to ver or to ver's reference if it has one
 				      ref_second_term_offset, // either points to our second_term or the one of reference
 				      sauv_path_t,
@@ -1820,6 +1846,8 @@ namespace libdar
 		// should never equal the data_name of the catalogue
 		// when performing isolation
 
+	    last_slice_info ref_last_slice;
+
 	    macro_tools_close_layers(get_pointer(),
 				     layers,
 				     isol_ver,
@@ -1830,7 +1858,8 @@ namespace libdar
 				     options.get_gnupg_recipients(),
 				     options.get_gnupg_signatories(),
 				     options.get_empty(),
-				     ignored_offset); // not used here
+				     ignored_offset, // not used here
+				     ref_last_slice); // not used here
 	}
 	catch(...)
 	{
@@ -2457,6 +2486,7 @@ namespace libdar
 
 		macro_tools_create_layers(get_pointer(),
 					  nullptr, // no slicing reference stored in archive header/trailer
+					  nullptr, // in coherence with the above parameter
 					  nullptr, // no header_version reference store in archive
 					  0,       // not used since previous arg is nullptr
 					  sauv_path_t,
@@ -2830,7 +2860,11 @@ namespace libdar
 					 gnupg_recipients,
 					 gnupg_signatories,
 					 empty,
-					 second_term_offset);
+					 second_term_offset,
+					 last_slice);
+		known_last_slice_info = true;
+		    // last_slice has just been set by the call
+		    // macro_toools_close_layers() above
 
 		thr_cancel.block_delayed_cancellation(false);
 		    // release pending delayed cancellation (if any)
@@ -2980,28 +3014,32 @@ namespace libdar
 	    // and this object should be totally exploitable, thus have an available catalogue
     }
 
-    bool archive::i_archive::get_sar_param(infinint & sub_file_size,
-					   infinint & first_file_size,
-					   infinint & last_file_size,
-					   infinint & total_file_number)
+    void archive::i_archive::fetch_last_slice_info()
     {
-        sar *real_decoupe = nullptr;
+	sar *real_decoupe = nullptr;
+
+	if(known_last_slice_info)
+	    return;
 
 	stack.find_first_from_bottom(real_decoupe);
-        if(real_decoupe != nullptr)
-        {
-	    slice_layout tmp = real_decoupe->get_slice_info().get_slice_layout();
+	if(real_decoupe != nullptr)
+	{
+	    last_slice.set_byte_size(real_decoupe->get_last_file_size());
+	    last_slice.set_slice_num(real_decoupe->get_total_file_number());
+	    known_last_slice_info = true;
+	}
+	else
+	{
+	    trivial_sar *real_trivial = nullptr;
 
-            sub_file_size = tmp.other_size;
-            first_file_size = tmp.first_size;
-            if(! real_decoupe->get_total_file_number(total_file_number))
-		total_file_number = 0;
-	    if(! real_decoupe->get_last_file_size(last_file_size))
-		last_file_size = 0;
-	    return true;
-        }
-        else
-            return false;
+	    stack.find_first_from_bottom(real_trivial);
+	    if(real_trivial != nullptr)
+	    {
+		last_slice.set_byte_size(real_trivial->get_slice_size());
+		last_slice.set_slice_num(1);
+		known_last_slice_info = true;
+	    }
+	}
     }
 
     shared_ptr<entrepot> archive::i_archive::get_entrepot()

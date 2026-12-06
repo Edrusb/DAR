@@ -230,6 +230,8 @@ namespace libdar
 	bool sequential_read;    ///< whether the archive is read in sequential mode
 	std::list<signator> gnupg_signed; ///< list of signature found in the archive (reading an existing archive)
 	slice_header sl_header;  ///< slice header of the "level1" of the archive (sar, trivial_sar, zapette...)
+	bool known_last_slice_info; ///< whether the last_slice field has a valid information
+	last_slice_info last_slice; ///< cached information of the last slice when known (nullptr if not known) set and used by get_sar_param()
 	infinint second_term_offset; ///< offset of the data never ciphered at end of achive (zero if not yet known)
 
 	U_32 live_crypto_bs;     ///< this fields is never written to file but left available to feed a dar_manager database when needed
@@ -241,10 +243,9 @@ namespace libdar
 	const catalogue & get_cat() const { if(cat == nullptr) throw SRC_BUG; else return *cat; };
 	const header_version & get_header() const { return ver; };
 
-	bool get_sar_param(infinint & sub_file_size,
-			   infinint & first_file_size,
-			   infinint & last_file_size,
-			   infinint & total_file_number);
+	    /// update known_slice_info, sl_header and last_slice fields
+	void fetch_last_slice_info();
+
 	std::shared_ptr<entrepot> get_entrepot(); ///< this method may return nullptr if no entrepot is used (pipes used for archive building, etc.)
 	infinint get_level2_size();
 	infinint get_cat_size() const { return local_cat_size; };
