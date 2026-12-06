@@ -1135,35 +1135,53 @@ namespace libdar
 	    tmp = sum.get_slice_number();
 	    if(!tmp.is_zero())
 	    {
+		infinint first = sum.get_first_slice_size();
+		infinint slice = sum.get_slice_size();
+		infinint last = sum.get_last_slice_size();
+		infinint total = sum.get_archive_size();
 		get_ui().printf(gettext("Archive is composed of %i file(s)"), &tmp);
-		if(tmp == 1)
+		if(tmp > 1)
 		{
-		    tmp = sum.get_last_slice_size();
-		    get_ui().printf(gettext("File size: %i bytes"), &tmp);
-		}
-		else
-		{
-		    infinint first = sum.get_first_slice_size();
-		    infinint slice = sum.get_slice_size();
-		    infinint last = sum.get_last_slice_size();
-		    infinint total = sum.get_archive_size();
 		    if(first != slice)
-			get_ui().printf(gettext("First file size       : %i bytes"), &first);
-		    get_ui().printf(gettext("File size             : %i bytes"), &slice);
-		    get_ui().printf(gettext("Last file size        : %i bytes"), &last);
-		    get_ui().printf(gettext("Archive total size is : %i bytes"), &total);
+			get_ui().printf(gettext("\tFirst file size       : %i bytes"), &first);
+		    if(first == slice || tmp > 2)
+			get_ui().printf(gettext("\tFile size             : %i bytes"), &slice);
+		    get_ui().printf(gettext("\tLast file size        : %i bytes"), &last);
 		}
+		get_ui().printf(gettext("\tArchive total size is : %i bytes"), &total);
 	    }
-	    else // not reading from a sar or in sequential-read mode
+	    else // not reading from a sar or reading in sequential-read mode
 	    {
-		tmp = sum.get_archive_size();
-		if(!tmp.is_zero())
-		{
-		    get_ui().printf(gettext("Archive size is: %i bytes"), &tmp);
-		    get_ui().printf(gettext("Previous archive size does not include headers present in each slice"));
-		}
+		get_ui().printf(gettext("Archive size is unknown (reading from a pipe or in sequential mode)"));
+	    }
+	    get_ui().printf("");
+
+	    if(only_contains_an_isolated_catalogue())
+	    {
+		infinint first = sum.get_ref_first_slice_size();
+		infinint other = sum.get_ref_slice_size();
+		infinint last = sum.get_ref_last_slice_size();
+		infinint num_slice = sum.get_ref_slice_number();
+		infinint total = sum.get_ref_archive_size();
+
+		get_ui().printf(gettext("\nWARNING! This archive only contains the catalogue of another archive, it can only be used as reference for differential backup or as rescue in case of corruption of the original archive's content. You cannot restore any data from this archive alone\n"));
+		get_ui().printf("");
+		if(total.is_zero())
+		    get_ui().printf(gettext("\tUnknown or no slicing for the archive of reference"));
 		else
-		    get_ui().printf(gettext("Archive size is unknown (reading from a pipe or in sequential mode)"));
+		{
+		    get_ui().printf(gettext("Archive of reference is composed of %i file(s)"), &num_slice);
+		    if(num_slice > 1)
+		    {
+			if(first != other && !first.is_zero())
+			    get_ui().printf(gettext("\tReference first file size       : %i bytes"), &first);
+			if(first == other || num_slice > 2)
+			    get_ui().printf(gettext("\tReference File size             : %i bytes"), &other);
+			get_ui().printf(gettext("\tReference Last file size        : %i bytes"), &last);
+		    }
+		    get_ui().printf(gettext("\tReference archive total size is : %i bytes"), &total);
+		}
+		get_ui().printf("");
 	    }
 
 	    if(sum.get_data_size() < sum.get_storage_size())
@@ -1178,25 +1196,6 @@ namespace libdar
 				     + tools_get_compression_ratio(sum.get_storage_size(),
 								   sum.get_data_size(),
 								   true));
-	    }
-
-	    if(only_contains_an_isolated_catalogue())
-	    {
-		infinint first = sum.get_ref_first_slice_size();
-		infinint other = sum.get_ref_slice_size();
-
-		get_ui().printf(gettext("\nWARNING! This archive only contains the catalogue of another archive, it can only be used as reference for differential backup or as rescue in case of corruption of the original archive's content. You cannot restore any data from this archive alone\n"));
-		get_ui().printf("");
-		get_ui().printf("Archive of reference slicing:");
-		if(other.is_zero())
-		    get_ui().printf(gettext("\tUnknown or no slicing"));
-		else
-		{
-		    if(first != other && !first.is_zero())
-			get_ui().printf(gettext("\tFirst slice : %i byte(s)"), &first);
-		    get_ui().printf(gettext("\tOther slices: %i byte(s)"), &other);
-		}
-		get_ui().printf("");
 	    }
 
 	    string in_place = sum.get_in_place();
@@ -1220,14 +1219,16 @@ namespace libdar
     archive_summary archive::i_archive::summary_data()
     {
 	archive_summary ret;
-	infinint sub_slice_size = sl_header.get_slice_layout().other_size;
-	infinint first_slice_size = sl_header.get_slice_layout().first_size;
+
+	const slice_header* ref_header = ver.get_ref_slice_header();
+	const last_slice_info* ref_last_slice = ver.get_ref_last_slice_info();
+	path tmp(".");
+	infinint first_slice_size;
+	infinint sub_slice_size;
 	infinint last_slice_size;
 	infinint slice_number;
 	infinint archive_size;
-	slice_layout slyt;
 
-	path tmp(".");
 
 	    // sanity checks
 
@@ -1238,67 +1239,82 @@ namespace libdar
 
 	try
 	{
-	    if(!get_catalogue_slice_layout(slyt))
-		slyt.clear();
-
 	    init_catalogue();
-
 	    fetch_last_slice_info();
-
-	    if(known_last_slice_info)
-	    {
-		last_slice_size = last_slice.get_byte_size();
-		slice_number = last_slice.get_slice_num();
-
-		if(slice_number <= 1)
-		{
-		    sub_slice_size = last_slice_size;
-		    first_slice_size = last_slice_size;
-		    archive_size = last_slice_size;
-		}
-		else
-		    archive_size = first_slice_size + (slice_number - 2)*sub_slice_size + last_slice_size;
-	    }
-	    else // not reading from a sar or trivial_sar
-	    {
-		archive_size = get_level2_size();
-		sub_slice_size = 0;
-		first_slice_size = 0;
-		last_slice_size = 0;
-		slice_number = 0;
-	    }
 	}
-	catch(Erange & e)
+	catch(...)
 	{
-	    get_ui().message(e.get_message());
-	    sub_slice_size = 0;
-	    first_slice_size = 0;
+		// we do not fail but
+		// will provide only
+		// the available info
+	}
+
+	    // we use intermediate variable to compute the archive size
+	first_slice_size = sl_header.get_slice_layout().first_size;
+	sub_slice_size = sl_header.get_slice_layout().other_size;
+
+	if(known_last_slice_info)
+	{
+	    last_slice_size = last_slice.get_byte_size();
+	    slice_number = last_slice.get_slice_num();
+
+	    archive_size = archive_size_from(first_slice_size,
+					     sub_slice_size,
+					     last_slice_size,
+					     slice_number);
+	}
+	else
+	{
 	    last_slice_size = 0;
 	    slice_number = 0;
 	    archive_size = 0;
 	}
 
-	ret.set_slice_size(sub_slice_size);
 	ret.set_first_slice_size(first_slice_size);
+	ret.set_slice_size(sub_slice_size);
 	ret.set_last_slice_size(last_slice_size);
-	ret.set_ref_slice_size(slyt.other_size);
-	ret.set_ref_first_slice_size(slyt.first_size);
 	ret.set_slice_number(slice_number);
 	ret.set_archive_size(archive_size);
 
+	if(ver.get_ref_slice_header() != nullptr ^ ver.get_ref_last_slice_info() != nullptr)
+	    throw SRC_BUG;
+	    // both should be available or none of them
+
+	if(ver.get_ref_slice_header() != nullptr)
+	{
+	    const slice_header* ref_slice_header = ver.get_ref_slice_header();
+	    const last_slice_info* ref_last_slice = ver.get_ref_last_slice_info();
+
+	    first_slice_size = ref_slice_header->get_slice_layout().first_size;
+	    sub_slice_size = ref_slice_header->get_slice_layout().other_size;
+	    last_slice_size = ref_last_slice->get_byte_size();
+	    slice_number = ref_last_slice->get_slice_num();
+
+	    archive_size = archive_size_from(first_slice_size,
+					     sub_slice_size,
+					     last_slice_size,
+					     slice_number);
+
+	    ret.set_ref_first_slice_size(first_slice_size);
+	    ret.set_ref_slice_size(sub_slice_size);
+	    ret.set_ref_last_slice_size(last_slice_size);
+	    ret.set_ref_slice_number(slice_number);
+	    ret.set_ref_archive_size(archive_size);
+	}
+
 	ret.set_catalog_size(get_cat_size());
-	ret.set_edition(get_header().get_edition().display());
+	if(get_cat().get_contenu() == nullptr)
+	    throw SRC_BUG;
+	ret.set_storage_size(get_cat().get_contenu()->get_storage_size());
+	ret.set_data_size(get_cat().get_contenu()->get_size());
+	ret.set_contents(get_cat().get_stats());
+	ret.set_edition(ver.get_edition().display());
 	ret.set_compression_algo(compression2string(get_header().get_compression_algo()));
 	ret.set_user_comment(get_header().get_command_line());
 	ret.set_cipher(get_header().get_sym_crypto_name());
 	ret.set_asym(get_header().get_asym_crypto_name());
 	ret.set_signed(get_header().is_signed());
 	ret.set_tape_marks(get_header().get_tape_marks());
-
-	if(get_cat().get_contenu() == nullptr)
-	    throw SRC_BUG;
-	ret.set_storage_size(get_cat().get_contenu()->get_storage_size());
-	ret.set_data_size(get_cat().get_contenu()->get_size());
 	if(get_cat().get_in_place(tmp))
 	{
 	    if(tmp.is_relative())
@@ -1311,8 +1327,6 @@ namespace libdar
 	ret.set_salt(get_header().get_salt());
 	ret.set_iteration_count(get_header().get_iteration_count());
 	ret.set_kdf_hash(hash_algo_to_string(get_header().get_kdf_hash()));
-
-	ret.set_contents(get_cat().get_stats());
 
 	return ret;
     }
@@ -3014,7 +3028,7 @@ namespace libdar
 
     void archive::i_archive::fetch_last_slice_info()
     {
-	contextual *real_decoupe = nullptr;
+	contextual* real_decoupe = nullptr;
 
 	if(known_last_slice_info)
 	    return;
@@ -3088,6 +3102,39 @@ namespace libdar
 	    // else returning the root of the archive
 
 	return parent;
+    }
+
+
+    infinint archive::i_archive::archive_size_from(infinint & first_slice_size,
+						   infinint & slice_size,
+						   const infinint & last_slice_size,
+						   const infinint & slice_num)
+    {
+	infinint ret;
+
+	if(first_slice_size.is_zero()
+	   || slice_size.is_zero()
+	   || last_slice_size.is_zero()
+	   || slice_num.is_zero())
+	    return ret; // which is initialzed to zero
+
+	if(slice_num == 1)
+	{
+	    first_slice_size = last_slice_size;
+	    slice_size = last_slice_size;
+	    ret = last_slice_size;
+	}
+	else if(slice_size == 2)
+	{
+	    slice_size = last_slice_size;
+	    ret = first_slice_size + last_slice_size;
+	}
+	else
+	    ret = first_slice_size
+		+ (slice_num - 2) * slice_size
+		+ last_slice_size;
+
+	return ret;
     }
 
     static bool local_check_dirty_seq(escape *ptr)

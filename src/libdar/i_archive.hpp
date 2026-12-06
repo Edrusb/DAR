@@ -192,7 +192,6 @@ namespace libdar
 	void set_to_unsaved_data_and_FSA() { if(cat == nullptr) throw SRC_BUG; cat->set_to_unsaved_data_and_FSA(); };
 
 	    /// returns the slice layout of the archive, or of the archive of reference in case of isolated catalogue
-
 	bool get_catalogue_slice_layout(slice_layout & slicing) const;
 
 	    /// get the first slice header
@@ -408,6 +407,11 @@ namespace libdar
 	void check_against_isolation(bool lax) const; ///< throw Erange exception if the archive only contains an isolated catalogue
 	const cat_directory *get_dir_object(const std::string & dir) const;
 	void load_catalogue(bool repairing);
+
+	static infinint archive_size_from(infinint & first_slice_size,
+					  infinint & slice_size,
+					  const infinint & last_slice_size,
+					  const infinint & slice_num);
     };
 
 } // end of namespace
