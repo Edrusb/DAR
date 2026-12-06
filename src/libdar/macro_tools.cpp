@@ -1716,7 +1716,8 @@ namespace libdar
 				  const vector<string> & gnupg_recipients,
 				  const vector<string> & gnupg_signatories,
 				  bool empty,
-				  infinint & second_terminator_offset)
+				  infinint & second_terminator_offset,
+				  last_slice_info & last_slice)
     {
 	terminateur coord;
 	pile_descriptor pdesc(&layers);
@@ -1992,6 +1993,36 @@ namespace libdar
 	    layers.clear();
 	    throw;
 	}
+
+	    // *********** gathering the last slice info ******************** //
+
+	sar* sar_ptr = nullptr;
+	trivial_sar* trivial_ptr = nullptr;
+
+	layers.find_first_from_bottom(sar_ptr);
+	layers.find_first_from_bottom(trivial_ptr);
+
+	if(sar_ptr != nullptr)
+	{
+	    last_slice.set_byte_size(sar_ptr->get_last_file_size());
+	    last_slice.set_slice_num(sar_ptr->get_total_file_number());
+	    if(trivial_ptr != nullptr)
+		throw SRC_BUG;
+		// both trivial_sar and sar should not be present at the same time in the stack
+	}
+	else
+	{
+	    if(trivial_ptr != nullptr)
+	    {
+		last_slice.set_byte_size(trivial_ptr->get_slice_size());
+		last_slice.set_slice_num(1);
+	    }
+	    else
+		throw SRC_BUG;
+		// at least a sar or a trivial_sar should be present in the stack
+	}
+
+	    // *********** final cleanup and memory release ******************** //
 	layers.clear();
 
 	if(info_details)

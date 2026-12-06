@@ -291,6 +291,7 @@ namespace libdar
 	/// \param[in] algo compression algorithm used
 	/// \param[in] empty dry-run execution (null_file at bottom of the stack)
 	/// \param[out] second_terminator_offset offset of the data that is never ciphered at end of archive
+	/// \param[out] last_slice information on the last slice number and size of the generated archive
     extern void macro_tools_close_layers(const std::shared_ptr<user_interaction> & dialog,
 					 pile & layers,
 					 const header_version & ver,
@@ -301,7 +302,9 @@ namespace libdar
 					 const std::vector<std::string> & gnupg_recipients,
 					 const std::vector<std::string> & gnupg_signatories,
 					 bool empty,
-					 infinint & second_terminator_offset);
+					 infinint & second_terminator_offset,
+					 last_slice_info & last_slice
+	);
 
 
 	/// gives the location of data EA and FSA (when they are saved) of the object given in argument
