@@ -80,21 +80,21 @@ namespace libdar
 				  const path & chem,
 				  const string & basename,
 				  const string & extension,
-				  const archive_options_read & options): mem_ui(dialog)
+				  const archive_options_read & options): mem_ui(dialog),
+									 cat(nullptr),
+									 exploitable(false),
+									 lax_read_mode(options.get_lax()),
+									 sequential_read(options.get_sequential_read()),
+									 known_last_slice_info(false),
+									 live_crypto_bs(options.get_crypto_size()),
+									 live_pass(options.get_crypto_pass())
+
     {
 	shared_ptr<entrepot> where = options.get_entrepot();
 	bool info_details = options.get_info_details();
 
 	if(where == nullptr)
 	    throw Ememory();
-
-	cat = nullptr;
-	exploitable = false;
-	lax_read_mode = options.get_lax();
-	sequential_read = options.get_sequential_read(); // updating the archive object's field
-	known_last_slice_info = false;
-	live_crypto_bs = options.get_crypto_size();
-	live_pass = options.get_crypto_pass();
 
 	try
 	{
@@ -486,18 +486,17 @@ namespace libdar
 				  const string & filename,
 				  const string & extension,
 				  const archive_options_create & options,
-				  statistics * progressive_report): mem_ui(dialog)
+				  statistics * progressive_report): mem_ui(dialog),
+								    cat(nullptr),
+								    exploitable(false),
+								    lax_read_mode(false),
+								    sequential_read(false),
+								    known_last_slice_info(false),
+								    live_crypto_bs(0)
     {
         NLS_SWAP_IN;
         try
         {
-	    cat = nullptr;
-	    exploitable = false;
-	    lax_read_mode = false;   // not used in write mode but good to be set
-	    sequential_read = false; // not used in write mode but good to be set
-	    known_last_slice_info = false;
-	    live_crypto_bs = 0;
-
 	    shared_ptr<entrepot> sauv_path_t = options.get_entrepot();
 	    if(!sauv_path_t)
 		throw Ememory();
@@ -613,7 +612,14 @@ namespace libdar
 				  const string & filename,
 				  const string & extension,
 				  const archive_options_merge & options,
-				  statistics * progressive_report): mem_ui(dialog)
+				  statistics * progressive_report): mem_ui(dialog),
+								    cat(nullptr),
+								    exploitable(false),
+								    lax_read_mode(false),
+								    sequential_read(false),
+								    known_last_slice_info(false),
+								    live_crypto_bs(0)
+
     {
 	statistics st = false;
 	statistics *st_ptr = progressive_report == nullptr ? &st : progressive_report;
@@ -624,13 +630,6 @@ namespace libdar
 	U_I comp_bs_kept = 0;
 	infinint i_comp_bs_kept;
 	shared_ptr<entrepot> sauv_path_t = options.get_entrepot();
-
-	cat = nullptr;
-	exploitable = false;
-	lax_read_mode = false;    // not used in write mode but good to be set
-	sequential_read = false;  // not used in write mode but good to be set
-	known_last_slice_info = false;
-	live_crypto_bs = 0;
 
 	try
 	{
@@ -860,7 +859,14 @@ namespace libdar
 				  const string & basename_dst,
 				  const string & extension_dst,
 				  const archive_options_repair & options_repair,
-				  statistics* progressive_report): mem_ui(dialog)
+				  statistics* progressive_report): mem_ui(dialog),
+								   cat(nullptr),
+								   exploitable(false),
+								   lax_read_mode(false),
+								   sequential_read(false),
+								   known_last_slice_info(false),
+								   live_crypto_bs(0)
+
     {
 	statistics st = false;
 	statistics* st_ptr = progressive_report == nullptr ? &st : progressive_report;
@@ -868,20 +874,6 @@ namespace libdar
 	bool initial_pause = (*options_read.get_entrepot() == *options_repair.get_entrepot() && chem_src == chem_dst);
 	infinint compr_bs;
 	U_I compr_bs_ui;
-
-	    ////
-	    // initializing object fields
-
-	    // stack will be set by op_create_in_sub()
-	    // ver will be set by op_create_in_sub()
-	cat = nullptr; // will be set by op_create_in_sub()
-	exploitable = false;
-	lax_read_mode = false;
-	sequential_read = false;
-	    // gnupg_signed is not used while creating an archive
-	    // slices_header will be set by op_create_in_sub()
-	    // local_cat_size not used while creating an archive
-	known_last_slice_info = false;
 
 	    ////
 	    // initial parameter setup
