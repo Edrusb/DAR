@@ -2055,6 +2055,12 @@ namespace libdar
 		(void)op_test(archive_options_test(), repairing, nullptr);
 	}
 
+	    // we fetch the last slice info before
+	    // destroying the stack, this way we can
+	    // still provide this info while the
+	    // stack has been released
+	fetch_last_slice_info();
+
 	stack.clear();
 	exploitable = false;
     }
