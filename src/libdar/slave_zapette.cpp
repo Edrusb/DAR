@@ -170,34 +170,6 @@ namespace libdar
 			ans.size = src_ctxt->get_slice_info().get_data_name().size();
 			ans.write(out, (char *)(src_ctxt->get_slice_info().get_data_name().data()));
 		    }
-		    else if(req.offset == REQUEST_FIRST_SLICE_HEADER_SIZE)
-		    {
-			trivial_sar *src_triv = dynamic_cast<trivial_sar *>(src);
-			sar *src_sar = dynamic_cast<sar *>(src);
-
-			ans.type = ANSWER_TYPE_INFININT;
-			if(src_triv != nullptr)
-			    ans.arg = src_triv->get_slice_header_size();
-			else if(src_sar != nullptr)
-			    ans.arg = src_sar->get_slice_info().get_first_slice_header_size();
-			else
-			    ans.arg = 0; // means unknown
-			ans.write(out, nullptr);
-		    }
-		    else if(req.offset == REQUEST_OTHER_SLICE_HEADER_SIZE)
-		    {
-			trivial_sar *src_triv = dynamic_cast<trivial_sar *>(src);
-			sar *src_sar = dynamic_cast<sar *>(src);
-
-			ans.type = ANSWER_TYPE_INFININT;
-			if(src_triv != nullptr)
-			    ans.arg = src_triv->get_slice_header_size();
-			else if(src_sar != nullptr)
-			    ans.arg = src_sar->get_slice_info().get_common_slice_header_size();
-			else
-			    ans.arg = 0; // means unknown
-			ans.write(out, nullptr);
-		    }
 		    else if(req.offset == REQUEST_SLICE_INFO_SIZE)
 		    {
 			slice_header tmp = src_ctxt->get_slice_info();

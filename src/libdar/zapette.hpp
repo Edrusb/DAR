@@ -83,16 +83,6 @@ namespace libdar
         virtual void set_info_status(const std::string & s) override;
 	virtual const slice_header & get_slice_info() const override;
 
-	    /// get the first slice header
-	    ///
-	    /// \note may return 0 if the slice header is not known
-	infinint get_first_slice_header_size() const;
-
-	    /// get the non first slice header
-	    ///
-	    /// \note may return 0 if the slice header is not known
-	infinint get_non_first_slice_header_size() const;
-
 	    /// inherited from contextual
 	virtual const last_slice_info & get_last_slice_info() const override;
 

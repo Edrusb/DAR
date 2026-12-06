@@ -245,33 +245,6 @@ namespace libdar
 	return slice_info;
     }
 
-    infinint zapette::get_first_slice_header_size() const
-    {
-	infinint ret;
-	S_I tmp = 0;
-
-	if(is_terminated())
-	    throw SRC_BUG;
-
-	make_transfert(REQUEST_SIZE_SPECIAL_ORDER, REQUEST_FIRST_SLICE_HEADER_SIZE, nullptr, "", tmp, ret);
-
-	return ret;
-    }
-
-    infinint zapette::get_non_first_slice_header_size() const
-    {
-	infinint ret;
-	S_I tmp = 0;
-
-	if(is_terminated())
-	    throw SRC_BUG;
-
-	make_transfert(REQUEST_SIZE_SPECIAL_ORDER, REQUEST_OTHER_SLICE_HEADER_SIZE, nullptr, "", tmp, ret);
-
-	return ret;
-    }
-
-
     const last_slice_info & zapette::get_last_slice_info() const
     {
 	infinint tmp;
@@ -394,16 +367,6 @@ namespace libdar
 		if(ans.type != ANSWER_TYPE_DATA || lu != (S_I)(label::common_size()))
 		    throw Erange(gettext("Unexpected answer from slave, communication problem or bug may hang the operation"));
 	    }
-	    else if(req.offset == REQUEST_FIRST_SLICE_HEADER_SIZE)
-	    {
-		if(ans.size != 0 || ans.type != ANSWER_TYPE_INFININT)
-                    throw Erange(gettext("Incoherent answer from peer"));
-	    }
-	    else if(req.offset == REQUEST_OTHER_SLICE_HEADER_SIZE)
-	    {
-		if(ans.size != 0 || ans.type != ANSWER_TYPE_INFININT)
-                    throw Erange(gettext("Incoherent answer from peer"));
-	    }
 	    else if(req.offset == REQUEST_SLICE_INFO_SIZE)
 	    {
 		if(ans.size != 0 || ans.type != ANSWER_TYPE_INFININT)
@@ -413,6 +376,16 @@ namespace libdar
 	    {
 		if(lu == 0 || ans.type != ANSWER_TYPE_DATA)
 		    throw Erange(gettext("Incoherent answer from peer"));
+	    }
+	    else if(req.offset == REQUEST_LAST_SLICE_NUM)
+	    {
+		if(ans.size != 0 || ans.type != ANSWER_TYPE_INFININT)
+                    throw Erange(gettext("Incoherent answer from peer"));
+	    }
+	    else if(req.offset == REQUEST_LAST_SLICE_SIZE)
+	    {
+		if(ans.size != 0 || ans.type != ANSWER_TYPE_INFININT)
+                    throw Erange(gettext("Incoherent answer from peer"));
 	    }
 	    else
                 throw Erange(gettext("Corrupted data read from pipe"));

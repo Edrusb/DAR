@@ -54,8 +54,8 @@ namespace libdar
     constexpr U_I REQUEST_OFFSET_CHANGE_CONTEXT_STATUS = 2;
     constexpr U_I REQUEST_IS_OLD_START_END_ARCHIVE = 3;
     constexpr U_I REQUEST_GET_DATA_NAME = 4;
-    constexpr U_I REQUEST_FIRST_SLICE_HEADER_SIZE = 5;
-    constexpr U_I REQUEST_OTHER_SLICE_HEADER_SIZE = 6;
+//    constexpr U_I REQUEST_FIRST_SLICE_HEADER_SIZE = 5; ///< no more used, superseeded by SLICE_INFO_SIZE/DATA
+//    constexpr U_I REQUEST_OTHER_SLICE_HEADER_SIZE = 6; ///< no more used, superseeded by SLICE_INFO_SIZE/DATA
     constexpr U_I REQUEST_SLICE_INFO_SIZE = 7;
     constexpr U_I REQUEST_SLICE_INFO_DATA = 8;
     constexpr U_I REQUEST_LAST_SLICE_NUM = 9;
