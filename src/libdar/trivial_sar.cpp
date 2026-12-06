@@ -398,18 +398,17 @@ namespace libdar
 	case gf_read_only:
 	    if(slice_size.is_zero())
 	    {
-		if(get_mode() == gf_read_only)
-		{
-		    trivial_sar *me = const_cast<trivial_sar*>(this);
-		    infinint cur_pos = get_position();
+		    // slice_size is not known, we fetch its value
 
-		    if(me == nullptr)
-			throw SRC_BUG;
+		trivial_sar *me = const_cast<trivial_sar*>(this);
+		infinint cur_pos = get_position();
 
-		    me->skip_to_eof();
-		    me->slice_size = get_position();
-		    me->skip(cur_pos);
-		}
+		if(me == nullptr)
+		    throw SRC_BUG;
+
+		me->skip_to_eof();
+		me->slice_size = get_position();
+		me->skip(cur_pos);
 	    }
 	    return slice_size;
 	case gf_write_only:
