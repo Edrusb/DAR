@@ -1996,31 +1996,15 @@ namespace libdar
 
 	    // *********** gathering the last slice info ******************** //
 
-	sar* sar_ptr = nullptr;
-	trivial_sar* trivial_ptr = nullptr;
+	contextual* ctxt_ptr = nullptr;
 
-	layers.find_first_from_bottom(sar_ptr);
-	layers.find_first_from_bottom(trivial_ptr);
+	layers.find_first_from_bottom(ctxt_ptr);
 
-	if(sar_ptr != nullptr)
-	{
-	    last_slice.set_byte_size(sar_ptr->get_last_file_size());
-	    last_slice.set_slice_num(sar_ptr->get_total_file_number());
-	    if(trivial_ptr != nullptr)
-		throw SRC_BUG;
-		// both trivial_sar and sar should not be present at the same time in the stack
-	}
+	if(ctxt_ptr != nullptr)
+	    last_slice = ctxt_ptr->get_last_slice_info();
 	else
-	{
-	    if(trivial_ptr != nullptr)
-	    {
-		last_slice.set_byte_size(trivial_ptr->get_slice_size());
-		last_slice.set_slice_num(1);
-	    }
-	    else
-		throw SRC_BUG;
-		// at least a sar or a trivial_sar should be present in the stack
-	}
+	    throw SRC_BUG;
+	    // at contextual should be present in the stack
 
 	    // *********** final cleanup and memory release ******************** //
 	layers.clear();

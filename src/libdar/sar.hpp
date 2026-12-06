@@ -153,10 +153,6 @@ namespace libdar
 	virtual bool truncatable(const infinint & pos) const override;
         virtual infinint get_position() const override;
 
-            /// informational routines
-	const infinint & get_total_file_number() const { if(!of_last_file_known) throw SRC_BUG; else return of_last_file_num; };
-	const infinint & get_last_file_size() const { if(!of_last_file_known) throw SRC_BUG; else return of_last_file_size; };
-
 	    /// disable execution of user command when destroying the current object
 	void disable_natural_destruction() { natural_destruction = false; };
 
@@ -168,6 +164,10 @@ namespace libdar
 
 	    /// get a reference to the slice header (inherited from contextual class)
 	const slice_header & get_slice_info() const override { fetch_slicing(); return slicing; };
+
+	    /// inherited from contextual
+	virtual const last_slice_info & get_last_slice_info() const override;
+
 
     protected :
 	virtual void inherited_read_ahead(const infinint & amount) override;
@@ -184,6 +184,8 @@ namespace libdar
 	std::string ext;             ///< archive extension
         std::string hook;            ///< command line to execute between slices
 	slice_header slicing;        ///< slice layout
+        bool of_last_file_known;     ///< whether the T terminal slice has been met and last_slice field is set
+	last_slice_info last_slice;  ///< last slice information
         infinint file_offset;        ///< current reading/writing position in the current slice (relative to the whole slice file, including headers)
 	hash_algo hash;              ///< whether to build a hashing when creating slices, and if so, which algorithm to use
 	infinint min_digits;         ///< minimum number of digits the slices number is stored with in the filename
@@ -193,9 +195,6 @@ namespace libdar
         infinint of_current;         ///< number of the open slice
 	infinint size_of_current;    ///< size of the current slice (used in reading mode only)
         infinint of_max_seen;        ///< highest slice number seen so far
-        bool of_last_file_known;     ///< whether the T terminal slice has been met
-        infinint of_last_file_num;   ///< number of the last slice (if met)
-        infinint of_last_file_size;  ///< size of the last slice (if met)
 	bool force_perm;             ///< true if any future slice has its permission to be set explicitely
 	U_I perm;                    ///< if force_perm is true, value to use for slice permission
         fichier_global *of_fd;       ///< file object currently openned

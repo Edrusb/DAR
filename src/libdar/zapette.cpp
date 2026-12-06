@@ -272,6 +272,26 @@ namespace libdar
     }
 
 
+    const last_slice_info & zapette::get_last_slice_info() const
+    {
+	infinint tmp;
+	S_I size = 0;
+
+	    // can be valid if the object has been terminated
+
+	make_transfert(REQUEST_SIZE_SPECIAL_ORDER, REQUEST_LAST_SLICE_NUM, nullptr, "", size, tmp);
+	if(tmp.is_zero())
+	    throw SRC_BUG;
+	last_slice.set_slice_num(tmp);
+
+	make_transfert(REQUEST_SIZE_SPECIAL_ORDER, REQUEST_LAST_SLICE_SIZE, nullptr, "", size, tmp);
+	if(tmp.is_zero())
+	    throw SRC_BUG;
+	last_slice.set_byte_size(tmp);
+
+	return last_slice;
+    }
+
     U_I zapette::inherited_read(char *a, U_I size)
     {
         static const U_16 max_short = ~0;

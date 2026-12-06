@@ -93,6 +93,9 @@ namespace libdar
 	    /// \note may return 0 if the slice header is not known
 	infinint get_non_first_slice_header_size() const;
 
+	    /// inherited from contextual
+	virtual const last_slice_info & get_last_slice_info() const override;
+
     protected:
 	virtual void inherited_read_ahead(const infinint & amount) override {}; // optimization will be done when zapette will use the messaging_encode/decode exchange format
         virtual U_I inherited_read(char *a, U_I size) override;
@@ -110,6 +113,7 @@ namespace libdar
         char serial_counter;
 	mutable slice_header slice_info;
 	mutable memory_file slice_info_xfer;
+	mutable last_slice_info last_slice;
 
 	    /// wrapped formatted method to communicate with the slave_zapette located behind the pair of pipes (= tuyau)
 

@@ -149,7 +149,7 @@ namespace libdar
 	hook_where = where.get_full_path().display();
 	base_url = where.get_url();
 	natural_destruction = true;
-	slice_size = 0;
+	known_last_info = false;
 
 	    // creating the slice if it does not exist else failing
 	try
@@ -271,7 +271,7 @@ namespace libdar
 	hook_where = "";
 	base_url = "";
 	natural_destruction = true;
-	slice_size = 0;
+	known_last_info = false;
 
 	set_info_status(CONTEXT_INIT);
 	try
@@ -314,7 +314,7 @@ namespace libdar
 	hook_where = "";
 	base_url = "";
 	natural_destruction = true;
-	slice_size = 0;
+	known_last_info = false;
 
 	set_info_status(CONTEXT_INIT);
 	try
@@ -358,7 +358,7 @@ namespace libdar
 	hook_where = "";
 	base_url = "";
 	natural_destruction = true;
-	slice_size = 0;
+	known_last_info = false;
 
 	set_info_status(CONTEXT_LAST_SLICE);
 	init_write(internal_name, data_name, format_07_compatible);
@@ -391,12 +391,12 @@ namespace libdar
 	return reference->skip(pos + offset);
     }
 
-    const infinint & trivial_sar::get_slice_size() const
+    const last_slice_info & trivial_sar::get_last_slice_info() const
     {
 	switch(get_mode())
 	{
 	case gf_read_only:
-	    if(slice_size.is_zero())
+	    if(! known_last_info)
 	    {
 		    // slice_size is not known, we fetch its value
 
@@ -407,17 +407,19 @@ namespace libdar
 		    throw SRC_BUG;
 
 		me->skip_to_eof();
-		me->slice_size = get_position();
+		me->last_info.set_byte_size(get_position());
+		me->last_info.set_slice_num(1);
+		me->known_last_info = true;
 		me->skip(cur_pos);
 	    }
-	    return slice_size;
+	    return last_info;
 	case gf_write_only:
 	case gf_read_write:
-	    if(slice_size.is_zero())
+	    if(! known_last_info)
 		throw SRC_BUG;
 		// cannot get the slice size in write mode
 		// before the present object is terminated()
-	    return slice_size;
+	    return last_info;
 	default:
 	    throw SRC_BUG;
 	}
@@ -438,7 +440,9 @@ namespace libdar
 	    case gf_read_write:
 		if(!tete.get_format_07_compatibility())
 		    reference->write(&last, 1); // adding the trailing flag
-		slice_size = reference->get_position();
+		last_info.set_byte_size(reference->get_position());
+		last_info.set_slice_num(1);
+		known_last_info = true;
 		break;
 	    default:
 		throw SRC_BUG;

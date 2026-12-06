@@ -242,6 +242,28 @@ namespace libdar
 
 			serialzd.reset();
 		    }
+		    else if(req.offset == REQUEST_LAST_SLICE_NUM)
+		    {
+			contextual* src_ctxt = dynamic_cast<contextual *>(src);
+
+			ans.type = ANSWER_TYPE_INFININT;
+			if(src_ctxt != nullptr)
+			    ans.arg = src_ctxt->get_last_slice_info().get_slice_num();
+			else
+			    ans.arg = 0;
+			ans.write(out, nullptr);
+		    }
+		    else if(req.offset == REQUEST_LAST_SLICE_SIZE)
+		    {
+			contextual* src_ctxt = dynamic_cast<contextual *>(src);
+
+			ans.type = ANSWER_TYPE_INFININT;
+			if(src_ctxt != nullptr)
+			    ans.arg = src_ctxt->get_last_slice_info().get_byte_size();
+			else
+			    ans.arg = 0;
+			ans.write(out, nullptr);
+		    }
 		    else
                         throw Erange(gettext("Received unknown special order"));
                 }

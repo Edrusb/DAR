@@ -40,6 +40,7 @@ extern "C"
 #include "erreurs.hpp"
 #include "label.hpp"
 #include "slice_header.hpp"
+#include "last_slice_info.hpp"
 
 #include <string>
 
@@ -93,6 +94,9 @@ namespace libdar
 
 	    /// returns the slice layout information
 	virtual const slice_header & get_slice_info() const = 0;
+
+	    /// returns the last slice information
+	virtual const last_slice_info & get_last_slice_info() const = 0;
 
     private:
 	std::string status;

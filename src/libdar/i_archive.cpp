@@ -3008,7 +3008,7 @@ namespace libdar
 
     void archive::i_archive::fetch_last_slice_info()
     {
-	sar *real_decoupe = nullptr;
+	contextual *real_decoupe = nullptr;
 
 	if(known_last_slice_info)
 	    return;
@@ -3016,21 +3016,8 @@ namespace libdar
 	stack.find_first_from_bottom(real_decoupe);
 	if(real_decoupe != nullptr)
 	{
-	    last_slice.set_byte_size(real_decoupe->get_last_file_size());
-	    last_slice.set_slice_num(real_decoupe->get_total_file_number());
+	    last_slice = real_decoupe->get_last_slice_info();
 	    known_last_slice_info = true;
-	}
-	else
-	{
-	    trivial_sar *real_trivial = nullptr;
-
-	    stack.find_first_from_bottom(real_trivial);
-	    if(real_trivial != nullptr)
-	    {
-		last_slice.set_byte_size(real_trivial->get_slice_size());
-		last_slice.set_slice_num(1);
-		known_last_slice_info = true;
-	    }
 	}
     }
 

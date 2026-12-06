@@ -351,10 +351,10 @@ namespace libdar
             ///////////////////////////
             // checking whether the required position is acceptable
             //
-        if(of_last_file_known && dest_file > of_last_file_num)
+        if(of_last_file_known && dest_file > last_slice.get_slice_num())
         {
                 // going to EOF
-            open_file(of_last_file_num);
+            open_file(last_slice.get_slice_num());
             of_fd->skip_to_eof();
             file_offset = of_fd->get_position();
             return false;
@@ -455,7 +455,7 @@ namespace libdar
 	to_read_ahead = 0;
 
         while((number == 1 ? offset+delta >= slicing.get_first_slice_size() : offset+delta >= slicing.get_slice_size())
-              && (!of_last_file_known || number <= of_last_file_num))
+              && (!of_last_file_known || number <= last_slice.get_slice_num()))
         {
             offset -= number == 1 ? slicing.get_first_slice_size() - delta : slicing.get_slice_size() - delta;
             offset += slicing.get_common_slice_header_size();
@@ -556,7 +556,7 @@ namespace libdar
 					       dest_file,
 					       offset);
 
-	if(of_last_file_known && of_last_file_num < dest_file)
+	if(of_last_file_known && last_slice.get_slice_num() < dest_file)
 	    return true; // truncating after EOF
 
 	if(of_current.is_zero())
@@ -615,6 +615,15 @@ namespace libdar
         else // if of_current is null (but initial is false) this is as if of_current was set to 1, which is what we need here
             return file_offset - slicing.get_first_slice_header_size();
     }
+
+    const last_slice_info & sar::get_last_slice_info() const
+    {
+	if(!of_last_file_known)
+	    throw SRC_BUG;
+
+	return last_slice;
+    }
+
 
     void sar::inherited_read_ahead(const infinint & amount)
     {
@@ -684,9 +693,9 @@ namespace libdar
 				switch(*(a + lu + tmp)) // tmp has just been decremented by one so we get the last byte read here
 				{
 				case flag_type_terminal:
+				    last_slice.set_slice_num(of_current);
+				    last_slice.set_byte_size(of_fd->get_size()); // or get_position() should give the same result
 				    of_last_file_known = true;
-				    of_last_file_num = of_current;
-				    of_last_file_size = of_fd->get_size(); // or get_position() should give the same result
 				    slicing.set_flag(flag_type_terminal);
 				    break;
 				case flag_type_non_terminal:
@@ -705,7 +714,7 @@ namespace libdar
 
 	    if(tmp == 0)
                 if(slicing.get_flag() == flag_type_terminal || get_mode() != gf_read_only
-		   || (of_last_file_known == true && of_current >= of_last_file_num))
+		   || (of_last_file_known == true && of_current >= last_slice.get_slice_num()))
 		    loop = false;
 		else
 		    if(is_current_eof_a_normal_end_of_slice())
@@ -754,7 +763,7 @@ namespace libdar
 					       dest_file,
 					       offset);
 
-	if(of_last_file_known && of_last_file_num < dest_file)
+	if(of_last_file_known && last_slice.get_slice_num() < dest_file)
 	    return; // nothing to do
 
 	    // must skip backward if we are in a slice following
@@ -780,7 +789,7 @@ namespace libdar
 	if(of_last_file_known)
 	{
 	    of_last_file_known = false;
-	    of_last_file_num = 0;
+	    last_slice.set_slice_num(dest_file);
 	}
 
 	    // removing slices after the current slice
@@ -860,7 +869,7 @@ namespace libdar
 			throw SRC_BUG;
 
 		    of_fd->write(&flag, 1);
-		    of_last_file_size = of_fd->get_position();
+		    last_slice.set_slice_num(of_fd->get_position());
 		}
 	    }
 
@@ -1044,17 +1053,21 @@ namespace libdar
 	    case flag_type_terminal:
 		if(of_last_file_known)
 		{
-		    if(of_last_file_num != num)
+		    if(last_slice.get_slice_num() != num)
 		    {
 			if(!lax)
-			    throw Erange(tools_printf(gettext("Two different slices (%i and %i) are marked as the last slice of the backup!"), &of_last_file_num, &num));
+			    throw Erange(tools_printf(gettext("Two different slices (%i and %i) are marked as the last slice of the backup!"),
+						      & last_slice.get_slice_num(),
+						      &num));
 			else
 			{
-			    get_ui().message(tools_printf(gettext("LAX MODE: slices %i and %i are both recorded as last slice of the archive, keeping the higher number as the real last slice"), &of_last_file_num, &num));
-			    if(num > of_last_file_num)
+			    get_ui().message(tools_printf(gettext("LAX MODE: slices %i and %i are both recorded as last slice of the archive, keeping the higher number as the real last slice"),
+							  &last_slice.get_slice_num(),
+							  &num));
+			    if(num > last_slice.get_slice_num())
 			    {
-				of_last_file_num = num;
-				of_last_file_size = of_fd->get_size();
+				last_slice.set_slice_num(num);
+				last_slice.set_slice_num(of_fd->get_size());
 			    }
 			}
 		    }
@@ -1062,9 +1075,9 @@ namespace libdar
 		}
 		else
 		{
+		    last_slice.set_slice_num(num);
+		    last_slice.set_byte_size(of_fd->get_size());
 		    of_last_file_known = true;
-		    of_last_file_num = num;
-		    of_last_file_size = of_fd->get_size();
 		}
 		break;
 	    case flag_type_non_terminal:
@@ -1091,9 +1104,9 @@ namespace libdar
 			    throw Euser_abort("LAX MODE: Help the compression used...");
 			if(answ == gettext("last"))
 			{
+			    last_slice.set_slice_num(num);
+			    last_slice.set_byte_size(of_fd->get_size());
 			    of_last_file_known = true;
-			    of_last_file_num = num;
-			    of_last_file_size = of_fd->get_size();
 			    h.set_flag(flag_type_terminal);
 			}
 			else
@@ -1305,8 +1318,8 @@ namespace libdar
 	if(of_fd == nullptr)
 	    throw SRC_BUG;
 
-	if(num > of_last_file_num)
-	    of_last_file_num = num;
+	if(num > last_slice.get_slice_num())
+	    last_slice.set_slice_num(num);
 	    // of_last_file_know is still false, will be
 	    // set to true in inherited_terminate()
 
@@ -1460,7 +1473,7 @@ namespace libdar
 	{
 	case gf_read_only:
 	    if(of_last_file_known)
-		open_file(of_last_file_num);
+		open_file(last_slice.get_slice_num());
 	    else // last slice number is not known
 	    {
 		bool ask_user = false;
@@ -1684,7 +1697,7 @@ namespace libdar
     {
 	infinint delta = slicing.get_format_07_compatibility() ? 0 : 1; // one byte less per slice with archive format >= 8
 
-	if(of_last_file_known && of_last_file_num == of_current) // we are in the last slice, thus eof may occur at any place
+	if(of_last_file_known && last_slice.get_slice_num() == of_current) // we are in the last slice, thus eof may occur at any place
 	    return true;
 
 	    // we are not in the last slice, thus we can determine at which offset the eof must be met for this slice
@@ -1699,7 +1712,7 @@ namespace libdar
     {
 	infinint delta = slicing.get_format_07_compatibility() ? 0 : 1; // one byte less per slice with archive format >= 8
 
-	if(of_last_file_known && of_last_file_num == of_current)
+	if(of_last_file_known && last_slice.get_slice_num() == of_current)
 	    throw SRC_BUG; // cannot figure out the expected slice size of the last slice of the archive
 
 	if(of_current == 1)

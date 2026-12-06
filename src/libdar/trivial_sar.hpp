@@ -127,6 +127,9 @@ namespace libdar
 	    /// enable back execution of user command when destroying the current object
 	void enable_natural_destruction() { natural_destruction = true; };
 
+	    /// inherited from contextual
+	virtual const last_slice_info & get_last_slice_info() const override;
+
 	    /// get the size of the single slice
 
 	    /// \note can be called at any time in read_only mode but in write mode
@@ -156,7 +159,8 @@ namespace libdar
 	std::string hook_where;   ///< what value to use for %p substitution in hook
 	std::string base_url;     ///< what value to use for %u substitution in hook
 	bool natural_destruction; ///< whether user command is executed once the single sliced archive is completed (disable upon user interaction)
-	infinint slice_size;      ///< slice size if known, else set to zero
+	bool known_last_info;     ///< whether the last_info field has a valid value
+	last_slice_info last_info;///< slice size if known, else set to zero
 
 
 	    /// read and setup the slice information

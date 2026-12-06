@@ -58,6 +58,8 @@ namespace libdar
     constexpr U_I REQUEST_OTHER_SLICE_HEADER_SIZE = 6;
     constexpr U_I REQUEST_SLICE_INFO_SIZE = 7;
     constexpr U_I REQUEST_SLICE_INFO_DATA = 8;
+    constexpr U_I REQUEST_LAST_SLICE_NUM = 9;
+    constexpr U_I REQUEST_LAST_SLICE_SIZE = 10;
 
     struct request
     {
