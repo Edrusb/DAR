@@ -169,8 +169,6 @@ namespace libdar
         void inner_read(generic_file &f, user_interaction & dialog, bool lax_mode, bool without_crc);
         void inner_write(generic_file &f, user_interaction & dialog, bool without_crc) const;
 
-
-
 	static constexpr U_I PRE_FORMAT_10_ITERATION = 2000;   ///< fixed value used for key derivation before archive format 10
 
     };

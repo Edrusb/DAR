@@ -74,6 +74,11 @@ namespace libdar
 
 	//
 
+    header_version::header_version(): crypted_key(nullptr)
+    {
+	clear();
+    }
+
     void header_version::set_ref_slice_header(std::unique_ptr<slice_header> & ptr,
 					      std::unique_ptr<last_slice_info> & last_ptr)
     {
@@ -85,7 +90,7 @@ namespace libdar
     void header_version::clear_ref_slice_header()
     {
 	ref_header.reset();
-	last_ptr.reset();
+	ref_last_slice.reset();
 	only_slice_layout = false;
     }
 
@@ -183,6 +188,8 @@ namespace libdar
 	sym = crypto_algo::none;
 	clear_crypted_key();
 	ref_header.reset();
+	ref_last_slice.reset();
+	ref_version.reset();
 	ref_second_term_offset = 0;
 	only_slice_layout = false;
 	has_tape_marks = false;
@@ -219,7 +226,16 @@ namespace libdar
 	    ref_second_term_offset = ref.ref_second_term_offset;
 	}
 	else
-	    clear_ref_header_version();
+	    ref_header.reset();
+
+	if(ref.ref_last_slice)
+	{
+	    ref_last_slice.reset(new (nothrow) last_slice_info(*(ref.ref_last_slice)));
+	    if(!ref_last_slice)
+		throw Ememory();
+	}
+	else
+	    ref_last_slice.reset();
 
 	if(ref.ref_version)
 	{
@@ -250,6 +266,7 @@ namespace libdar
 	sym = std::move(ref.sym);
 	swap(crypted_key, ref.crypted_key);
 	ref_header = std::move(ref.ref_header);
+	ref_last_slice = std::move(ref.ref_last_slice);
 	ref_version = std::move(ref.ref_version);
 	ref_second_term_offset = std::move(ref.ref_second_term_offset);
 	only_slice_layout = std::move(ref.only_slice_layout);
@@ -267,13 +284,8 @@ namespace libdar
     {
 	clear_crypted_key();
 	ref_header.reset();
+	ref_last_slice.reset();
 	ref_version.reset();
-    }
-
-
-    header_version::header_version(): crypted_key(nullptr)
-    {
-	clear();
     }
 
     void header_version::inner_read(generic_file & f, user_interaction & dialog, bool lax_mode, bool without_crc)
@@ -496,10 +508,20 @@ namespace libdar
 		    ref_header->set_common_slice_header_size(layout.other_slice_header);
 		    if(layout.older_sar_than_v8)
 			ref_header->set_format_07_compatibility();
+
+		    ref_last_slice.reset();
 		}
 		else // REF_HEADER
 		{
+		    if(!ref_last_slice)
+		    {
+			ref_last_slice.reset(new (nothrow) last_slice_info());
+			if(!ref_last_slice)
+			    throw Ememory();
+		    }
+
 		    ref_header->read(dialog, f, lax_mode);
+		    ref_last_slice->read(f);
 		    only_slice_layout = false;
 		}
 	    }
@@ -508,18 +530,14 @@ namespace libdar
 		if(lax_mode)
 		{
 		    dialog.message(gettext("Error met while reading archive of reference slicing layout, ignoring this field and continuing"));
-		    ref_header.reset();
-		    only_slice_layout = false;
+		    clear_ref_slice_header();
 		}
 		else
 		    throw;
 	    }
 	}
 	else
-	{
-	    ref_header.reset();
-	    only_slice_layout = false;
-	}
+	    clear_ref_slice_header();
 
 	if(flag.is_set(FLAG_HAS_REF_VERSION))
 	{
@@ -760,6 +778,12 @@ namespace libdar
 		// and having slice_layout should
 		// not have to be written back to
 		// a new archive.
+
+	    if(!ref_last_slice)
+		throw SRC_BUG;
+		// if ref_header is set, ref_last_slice
+		// should be set too
+
 	    ref_header->write(dialog, f, true, true);
 		// we write down the slice header too
 		// as this is not at the location of a slice
@@ -770,6 +794,10 @@ namespace libdar
 		// be able to properly locate slice of a particular
 		// offset without having first to open the
 		// first or the last slice
+
+	    ref_last_slice->write(f);
+		// adding info about the last slice of the
+		// archive of reference
 	}
 
 	if(ref_version)
