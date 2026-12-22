@@ -1380,34 +1380,65 @@ namespace libdar
 
 			// launch the shell command after the slice has been written
 		    hook_execute(of_current);
-		    if(!pause.is_zero() && (((num-1) % pause).is_zero()))
+
+		    if(num < of_current)
 		    {
-			deci conv = of_current;
 			bool ready = false;
 
-			while(! ready && ! thr.self_is_under_cancellation())
+			    // in case of truncate or skip backward, we must
+			    // not pause but need to warn the user that
+			    // some slices that we have already paused after,
+			    // and for which the user may have performed some
+			    // action on (sent to a remote storage, burnt on DVD...)
+			    // have changed.
+			if(!pause.is_zero() && (num - 1) / pause < (of_current - 1) / pause)
 			{
-			    try
+			    while(! ready && ! thr.self_is_under_cancellation())
 			    {
-				get_ui().pause(string(gettext("Finished writing to file ")) + conv.human() + gettext(", ready to continue ? "));
-				ready = true;
-			    }
-			    catch(Euser_abort & e)
-			    {
-				    // nothing to do, we'll only looping
+				try
+				{
+				    get_ui().pause(tools_printf(gettext("WARNING: slices %i to %i need to be rewritten! Pay attention if you moved those slices away, you should put them (or at least just the slice %i) back in place. Ready to continue?"), &num, &of_current, &num));
+				    ready = true;
+				}
+				catch(Euser_abort & e)
+				{
+					// nothing to do, just looping
+				}
 			    }
 			}
+		    }
+		    else
+		    {
+			if(!pause.is_zero() && (((num-1) % pause).is_zero()))
+			{
+			    deci conv = of_current;
+			    bool ready = false;
 
-			thr.check_self_cancellation();
-			    // this call may throw an exception
-			    // we do it now before we open a new
-			    // slice, as the exception would occur
-			    // right after this new slide creation
-			    // leading the user to be asked for slice
-			    // overwriting confirmation...
+			    while(! ready && ! thr.self_is_under_cancellation())
+			    {
+				try
+				{
+				    get_ui().pause(string(gettext("Finished writing to file ")) + conv.human() + gettext(", ready to continue ? "));
+				    ready = true;
+				}
+				catch(Euser_abort & e)
+				{
+					// nothing to do, we are only looping
+				}
+			    }
 
-			if(thr.self_is_under_cancellation())
-			    get_ui().message(tools_printf(gettext("Finished writing to file %s, bypassing pause due to operation termination requested"), conv.human().c_str()));
+			    thr.check_self_cancellation();
+				// this call may throw an exception
+				// we do it now before we open a new
+				// slice, as the exception would occur
+				// right after this new slide creation
+				// leading the user to be asked for slice
+				// overwriting confirmation...
+
+			    if(thr.self_is_under_cancellation())
+				get_ui().message(tools_printf(gettext("Finished writing to file %s, bypassing pause due to operation termination requested"), conv.human().c_str()));
+			}
+			// else there is no pause to do
 		    }
 		}
 		else

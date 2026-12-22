@@ -221,7 +221,7 @@ namespace libdar
         bool opt_warn_overwrite;     ///<  a warning must be issued before overwriting a slice
         bool opt_allow_overwrite;    ///< is slice overwriting allowed
 	    //
-        infinint pause;              ///< do we pause between slices
+        infinint pause;              ///< do we pause between slices (0 for no pause) and at which frequency we pause (every <pause> slice)
 	bool lax;                    ///< whether to try to go further reading problems
 	infinint to_read_ahead;      ///< amount of data to read ahead for next slices
 	bool seq_read;               ///< whether sequential read has been requested
