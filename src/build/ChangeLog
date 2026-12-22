@@ -1,3 +1,13 @@
+from 2.8.7 to 2.8.6
+- fixed a bug met when pause is asked every N slices an a file has to be
+  resaved (bad compression ratio or file changed at the time it was read
+  for backup). This bug let dar to issue a message about a slice M not
+  multiple of the expected number of N to be completed and waiting for
+  user to unpause dar. The fix handles this condition differently by
+  informing the user of the slices that will be removed/overwritten but
+  only if they were previously reported as to be completed by a former
+  pause.
+
 from 2.8.5 to 2.8.6
 - fixing bug met when restoring backup in dry-run mode (--empty option)
   where dar inappropriately tries to set file-system specific attributes
