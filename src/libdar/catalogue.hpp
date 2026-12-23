@@ -299,6 +299,9 @@ namespace libdar
 	    /// let inherited class tell when memory release has completed
 	void set_mem_released() { mem_released = true; };
 
+	    /// for escape catalogue to provide its internal map to be updated when removing or overwriting the last hard link of an inode
+	virtual std::map<infinint, cat_etoile*> *get_hard_link_map() const { return nullptr; };
+
     private :
         cat_directory *contenu;                   ///< catalogue contents
         mutable path out_compare;                 ///< stores the missing directory structure, when extracting

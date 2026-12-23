@@ -386,7 +386,7 @@ namespace libdar
     {
 	if(current_read == nullptr)
 	    throw Erange("catalogue::remove_read_entry", gettext("no current reading directory defined"));
-	current_read->remove(name);
+	current_read->remove(name, get_hard_link_map());
     }
 
 
@@ -406,7 +406,7 @@ namespace libdar
 	    current_read = current_read->get_parent();
 	    if(current_read == nullptr)
 		throw SRC_BUG;
-	    current_read->remove(name);
+	    current_read->remove(name, get_hard_link_map());
 	}
     }
 
@@ -450,7 +450,7 @@ namespace libdar
 
 	    if(n == nullptr)
 		throw SRC_BUG; // unknown type neither "cat_eod" nor "cat_nomme"
-	    current_add->add_children(n);
+	    current_add->add_children(n, get_hard_link_map());
 	    if(t != nullptr) // ref is a directory
 		current_add = t;
 	    if(addtostats)
@@ -496,14 +496,14 @@ namespace libdar
     {
 	if(current_read == nullptr)
 	    throw SRC_BUG; // current read directory does not exists
-	current_read->add_children(ref);
+	current_read->add_children(ref, get_hard_link_map());
     }
 
     void catalogue::remove_in_current_add(const string & name)
     {
 	if(current_add == nullptr)
 	    throw SRC_BUG;
-	current_add->remove(name);
+	current_add->remove(name, get_hard_link_map());
     }
 
     void catalogue::reset_compare() const
@@ -720,7 +720,7 @@ namespace libdar
 			get_ui().message(tools_printf(gettext("Recording removed filed: %s"),
 						      (fs_root + curdir).display().c_str()));
 		    }
-		    current->add_children(det_tmp);
+		    current->add_children(det_tmp, get_hard_link_map());
 		}
 		catch(...)
 		{
@@ -872,7 +872,7 @@ namespace libdar
 
 				// adding it to the catalogue
 
-			    current->add_children(clo_mir);
+			    current->add_children(clo_mir, get_hard_link_map());
 
 			}
 			catch(...)
@@ -889,7 +889,7 @@ namespace libdar
 		    {
 			    // adding it to the catalogue
 
-			current->add_children(clo_ino);
+			current->add_children(clo_ino, get_hard_link_map());
 			clo_ent = nullptr; // object now managed by the current catalogue
 		    }
 
@@ -965,7 +965,7 @@ namespace libdar
 		    ptr->reset_read_children();
 		}
 		else if(e_det == nullptr)
-		    ptr->remove(e->get_name());
+		    ptr->remove(e->get_name(), get_hard_link_map());
 	    }
 	    else // finished reading the current directory
 	    {
@@ -973,7 +973,7 @@ namespace libdar
 
 		if(parent != nullptr && !ptr->has_children())
 		{
-		    parent->remove(ptr->get_name());
+		    parent->remove(ptr->get_name(), get_hard_link_map());
 		    ptr = parent;
 		}
 		else

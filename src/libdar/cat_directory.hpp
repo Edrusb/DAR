@@ -78,7 +78,8 @@ namespace libdar
 	    /// attention this compares only the directories themselves, not the list of their children
 	virtual bool operator == (const cat_entree & ref) const override;
 
-        void add_children(cat_nomme *r); // when r is a cat_directory, 'parent' is set to 'this'
+        void add_children(cat_nomme *r, ///< when r is a cat_directory, 'parent' is set to 'this'
+			  std::map<infinint, cat_etoile*> *corres); ///< if not null will update the corres when overwriting the last hard_link of an inode
 	bool has_children() const { return !ordered_fils.empty(); };
         void reset_read_children() const;
 	void end_read() const;
@@ -107,7 +108,8 @@ namespace libdar
 	    /// if a next cat_mirage referring to that inode (through the use of the same etiquette number)
 	    /// comes to be read, this will lead dar to report a corrupted cat_directory/catalogue
 	    /// in that context, rather use remove_if_no_mirage()
-	void remove(const std::string & name);
+	void remove(const std::string & name,
+		    std::map<infinint, cat_etoile*> *corres); // if not null updates the map when removing the last hard link of an inode
 
 	    /// remove the given entry if it is not a cat_mirage or a directory tree with cat_mirage objects
 	void remove_if_no_mirage(const std::string & name);

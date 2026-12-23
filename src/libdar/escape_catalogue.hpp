@@ -97,6 +97,10 @@ namespace libdar
 	virtual void set_in_place(const path & arg) override;
 	virtual void clear_in_place() override;
 
+    protected:
+
+	    // inherited from catalogue
+	virtual std::map<infinint, cat_etoile*> *get_hard_link_map() const override { return const_cast<std::map<infinint, cat_etoile*> *>(& corres); };
 
     private:
 	enum state

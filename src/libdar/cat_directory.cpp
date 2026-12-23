@@ -333,7 +333,8 @@ namespace libdar
 	}
     }
 
-    void cat_directory::add_children(cat_nomme *r)
+    void cat_directory::add_children(cat_nomme *r,
+				     std::map<infinint, cat_etoile*> *corres)
     {
 	cat_directory *d = dynamic_cast<cat_directory *>(r);
 	const cat_nomme *ancien_nomme;
@@ -359,7 +360,7 @@ namespace libdar
 		deque<cat_nomme *>::iterator xit = nc_a_dir->ordered_fils.begin();
 		while(xit != nc_a_dir->ordered_fils.end())
 		{
-		    d->add_children(*xit);
+		    d->add_children(*xit, corres);
 		    ++xit;
 		}
 
@@ -372,7 +373,7 @@ namespace libdar
 		nc_a_dir->ordered_fils.clear();
 
 		    // now we remove the old directory entry as its content has been moved to 'd'
-		remove(nc_a_dir->get_name());
+		remove(nc_a_dir->get_name(), corres);
 		nc_a_dir = nullptr;
 		a_dir = nullptr;
 		ancien_nomme = nullptr;
@@ -389,7 +390,7 @@ namespace libdar
 		    throw SRC_BUG;
 
 		    // removing the old object
-		remove(ancien_nomme->get_name());
+		remove(ancien_nomme->get_name(), corres);
 		ancien_nomme = nullptr;
 
 		    // adding the new object
@@ -535,7 +536,8 @@ namespace libdar
 	return found_last_read;
     }
 
-    void cat_directory::remove(const string & name)
+    void cat_directory::remove(const string & name,
+			       std::map<infinint, cat_etoile*> *corres)
     {
 
 	    // locating old object in ordered_fils
@@ -567,6 +569,10 @@ namespace libdar
 
 	    // recording the address of the object to remove
 	cat_nomme *obj = *ot;
+
+	    // updating the corres map if this is the last mirage pointing to its cat_etoile
+	if(corres != nullptr)
+	    cat_entree::del_mirage(obj, *corres);
 
 	    // removing its reference from ordered_fils
 	    // and having "it" pointing to the entry following the
@@ -624,12 +630,12 @@ namespace libdar
 		if(ncst_ref_dir == nullptr)
 		    throw SRC_BUG;
 		if(ncst_ref_dir->remove_all_except_mirages())
-		    remove(name);
+		    remove(name, nullptr);
 		return; // directory case treated
 	    }
 
 		// not a mirage nor a directory, we can remove it unconditionaly
-	    remove(name);
+	    remove(name, nullptr);
 	}
 	else
 	    throw SRC_BUG;
@@ -1040,7 +1046,7 @@ namespace libdar
 		sub_ret = tmp_dir->remove_all_except_mirages();
 		if(sub_ret)
 		{
-		    remove(ordered_fils[cur]->get_name());
+		    remove(ordered_fils[cur]->get_name(), nullptr);
 			// we do not increment cur as
 			// in the current position now
 			// resides the next entry
@@ -1062,7 +1068,7 @@ namespace libdar
 
 		// *it does not point to a cat_mirage nor a cat_directory
 		// we can remove it
-	    remove(ordered_fils[cur]->get_name());
+	    remove(ordered_fils[cur]->get_name(), nullptr);
 		// we do not increment "cur"
 	}
 

@@ -144,14 +144,14 @@ void f1()
 	stats.listing(*ui);
 	stack.clear();
 
-        v_dir->add_children(v_file);
-        v_dir->add_children(v_lien);
-        v_sub_dir->add_children(v_char);
-        v_dir->add_children(v_sub_dir);
-        v_sub_dir->add_children(v_block);
-        v_dir->add_children(v_tube);
-        v_dir->add_children(v_detruit);
-        v_dir->add_children(v_prise);
+        v_dir->add_children(v_file, nullptr);
+        v_dir->add_children(v_lien, nullptr);
+        v_sub_dir->add_children(v_char, nullptr);
+        v_dir->add_children(v_sub_dir, nullptr);
+        v_sub_dir->add_children(v_block, nullptr);
+        v_dir->add_children(v_tube, nullptr);
+        v_dir->add_children(v_detruit, nullptr);
+        v_dir->add_children(v_prise, nullptr);
 
         unlink(FIC1);
         unlink(FIC2);
