@@ -1,6 +1,8 @@
 version 2.8.7
 --------------
-Thanks to "moppf" at github for bug report
+Thanks to "moppf" at github for bug report. Thanks to Fernando Mata Cano
+for having reported three use-after-free weakness in the sequential-read
+mode when reading some crafted (but invalid) archive.
 
 version 2.8.6
 --------------
