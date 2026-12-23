@@ -84,7 +84,7 @@ namespace libdar
 	filesystem_restore & operator = (filesystem_restore && ref) = delete;
 
 	    /// destructor
-        ~filesystem_restore() { restore_stack_dir_ownership(); detruire(); };
+        ~filesystem_restore() { try{ restore_stack_dir_ownership(); } catch(...) {} detruire(); };
 
 	    /// reset the writing process for the current object
         void reset_write();

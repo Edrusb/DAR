@@ -202,7 +202,16 @@ namespace libdar
     shell_interaction::~shell_interaction()
     {
 	if(has_terminal)
-	    set_term_mod(m_initial);
+	{
+	    try
+	    {
+		set_term_mod(m_initial);
+	    }
+	    catch(...)
+	    {
+		    // avoiding throwing exception from a destuctor
+	    }
+	}
 
 	if(input >= 0)
 	{

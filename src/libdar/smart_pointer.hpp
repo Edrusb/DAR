@@ -107,7 +107,7 @@ namespace libdar
 	smart_pointer(smart_pointer && ref) noexcept { ptr = ref.ptr; ref.ptr = nullptr; };
 
 	    /// destructor
-	~smart_pointer() { if(ptr != nullptr) ptr->del_ref(); };
+	~smart_pointer() { if(ptr != nullptr) try{ ptr->del_ref(); } catch(...) {} };
 
 	    /// assignment operator
 	smart_pointer & operator = (const smart_pointer & ref)
