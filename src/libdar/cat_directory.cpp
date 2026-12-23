@@ -343,29 +343,47 @@ namespace libdar
 
 	if(search_children(r->get_name(), ancien_nomme))  // same entry already present
 	{
-	    const cat_directory *a_dir = dynamic_cast<const cat_directory *>(ancien_nomme);
+	    const cat_directory* a_dir = dynamic_cast<const cat_directory*>(ancien_nomme);
+	    cat_directory* nc_a_dir = const_cast<cat_directory*>(a_dir);
 
-	    if(a_dir != nullptr && d != nullptr) // both directories : merging them
+	    if(a_dir != nc_a_dir)
+		throw SRC_BUG;
+
+	    if(nc_a_dir != nullptr && d != nullptr) // both directories : merging them
 	    {
-		a_dir = d; // updates the inode part, does not touch the cat_directory specific part as defined in the cat_directory::operator =
-		deque<cat_nomme *>::iterator xit = d->ordered_fils.begin();
-		while(xit != d->ordered_fils.end())
+		    // both are directories
+
+		    // we move the subdirectory of the current entry to
+		    // the one that has to be added:
+
+		deque<cat_nomme *>::iterator xit = nc_a_dir->ordered_fils.begin();
+		while(xit != nc_a_dir->ordered_fils.end())
 		{
-		    const_cast<cat_directory *>(a_dir)->add_children(*xit);
+		    d->add_children(*xit);
 		    ++xit;
 		}
 
 		    // need to clear the lists of objects before destroying the cat_directory objects itself
-		    // to avoid the destructor destroyed the director children that have been merged to the a_dir cat_directory
+		    // to avoid the destructor destroying the directory children that have been merged to the
+		    // new cat_directory children
 #ifdef LIBDAR_FAST_DIR
-		d->fils.clear();
+		nc_a_dir->fils.clear();
 #endif
-		d->ordered_fils.clear();
-		delete r;
-		r = nullptr;
-		d = nullptr;
+		nc_a_dir->ordered_fils.clear();
+
+		    // now we remove the old directory entry as its content has been moved to 'd'
+		remove(nc_a_dir->get_name());
+		nc_a_dir = nullptr;
+		a_dir = nullptr;
+		ancien_nomme = nullptr;
+
+		    // and adding the new directory entry in place of the old one
+#ifdef LIBDAR_FAST_DIR
+		fils[r->get_name()] = r;
+#endif
+		ordered_fils.push_back(r);
 	    }
-	    else // not directories: removing and replacing old entry
+	    else // not both directories: removing and replacing old entry
 	    {
 		if(ancien_nomme == nullptr)
 		    throw SRC_BUG;
