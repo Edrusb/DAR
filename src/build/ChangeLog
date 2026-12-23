@@ -1,4 +1,4 @@
-from 2.8.7 to 2.8.6
+from 2.8.6 to 2.8.7
 - fixed a bug met when pause is asked every N slices an a file has to be
   resaved (bad compression ratio or file changed at the time it was read
   for backup). This bug let dar to issue a message about a slice M not

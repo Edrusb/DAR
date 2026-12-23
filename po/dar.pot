@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: dar 2.8.6\n"
+"Project-Id-Version: dar 2.8.7\n"
 "Report-Msgid-Bugs-To: https://github.com/Edrusb/DAR/issues\n"
-"POT-Creation-Date: 2026-08-19 13:05+0200\n"
+"POT-Creation-Date: 2026-12-23 15:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6923,34 +6923,42 @@ msgstr ""
 msgid "Slice size is too small to even just be able to drop the slice header"
 msgstr ""
 
-#: src/libdar/sar.cpp:1392
+#: src/libdar/sar.cpp:1400
+#, c-format
+msgid ""
+"WARNING: slices %i to %i need to be rewritten! Pay attention if you moved "
+"those slices away, you should put them (or at least just the slice %i) back "
+"in place. Ready to continue?"
+msgstr ""
+
+#: src/libdar/sar.cpp:1421
 msgid "Finished writing to file "
 msgstr ""
 
-#: src/libdar/sar.cpp:1392
+#: src/libdar/sar.cpp:1421
 msgid ", ready to continue ? "
 msgstr ""
 
-#: src/libdar/sar.cpp:1410
+#: src/libdar/sar.cpp:1439
 #, c-format
 msgid ""
 "Finished writing to file %s, bypassing pause due to operation termination "
 "requested"
 msgstr ""
 
-#: src/libdar/sar.cpp:1439
+#: src/libdar/sar.cpp:1470
 msgid "file not open"
 msgstr ""
 
-#: src/libdar/sar.cpp:1476
+#: src/libdar/sar.cpp:1507
 msgid "The last file of the set is not present in "
 msgstr ""
 
-#: src/libdar/sar.cpp:1476
+#: src/libdar/sar.cpp:1507
 msgid " , please provide it."
 msgstr ""
 
-#: src/libdar/sar.cpp:1490
+#: src/libdar/sar.cpp:1521
 #, c-format
 msgid ""
 "No backup file is present in %S for archive %S, please provide the last file "
@@ -7949,146 +7957,146 @@ msgid ""
 "the program."
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:232
+#: src/libdar/shell_interaction.cpp:241
 msgid "Error reading character: "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:258
+#: src/libdar/shell_interaction.cpp:267
 #, c-format
 msgid ""
 "[Data ][D][ EA  ][FSA][Compr][S]| Permission | User  | Group | Size    "
 "|          Date                 |    filename"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:263
+#: src/libdar/shell_interaction.cpp:272
 #, c-format
 msgid ""
 "Access mode    | User | Group | Size   |          Date                 |"
 "[Data ][D][ EA  ][FSA][Compr][S]|   Filename"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:309
+#: src/libdar/shell_interaction.cpp:318
 #, c-format
 msgid "dar path         : %S"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:310
+#: src/libdar/shell_interaction.cpp:319
 #, c-format
 msgid "dar options      : %S"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:311
+#: src/libdar/shell_interaction.cpp:320
 #, c-format
 msgid "database version : %S"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:312
+#: src/libdar/shell_interaction.cpp:321
 #, c-format
 msgid "compression used : %S"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:313
+#: src/libdar/shell_interaction.cpp:322
 #, c-format
 msgid "compression level: %d"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:315
+#: src/libdar/shell_interaction.cpp:324
 #, c-format
 msgid "archive #   |    path      |    basename"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:323
+#: src/libdar/shell_interaction.cpp:332
 msgid "<empty>"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:373
+#: src/libdar/shell_interaction.cpp:382
 #, c-format
 msgid "  archive #   |  most recent/total data |  most recent/total EA"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:374
+#: src/libdar/shell_interaction.cpp:383
 #, c-format
 msgid "--------------+-------------------------+-----------------------"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:400
+#: src/libdar/shell_interaction.cpp:409
 msgid "Continue? "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:446
+#: src/libdar/shell_interaction.cpp:455
 msgid " [return = YES | Esc = NO]"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:466
+#: src/libdar/shell_interaction.cpp:475
 msgid "Error while reading user answer from terminal: "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:483
+#: src/libdar/shell_interaction.cpp:492
 msgid "Continuing..."
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:485
+#: src/libdar/shell_interaction.cpp:494
 msgid "Escaping..."
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:550
+#: src/libdar/shell_interaction.cpp:559
 msgid "Secured string can only be read from a terminal"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:575
+#: src/libdar/shell_interaction.cpp:584
 msgid "provided password is too long for the allocated memory"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:611
+#: src/libdar/shell_interaction.cpp:620
 msgid "Error while changing user terminal properties: "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:654
+#: src/libdar/shell_interaction.cpp:663
 #, c-format
 msgid "%S [%c] [ REMOVED ENTRY ] (%S)  %S"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:684 src/libdar/shell_interaction.cpp:738
+#: src/libdar/shell_interaction.cpp:693 src/libdar/shell_interaction.cpp:747
 msgid "      Extended Attribute: ["
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:957
+#: src/libdar/shell_interaction.cpp:966
 msgid "[ Saved ]"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:959 src/libdar/shell_interaction.cpp:964
+#: src/libdar/shell_interaction.cpp:968 src/libdar/shell_interaction.cpp:973
 msgid "[       ]"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:962
+#: src/libdar/shell_interaction.cpp:971
 msgid "[  EA   ]"
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:978
+#: src/libdar/shell_interaction.cpp:987
 msgid "removed "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:979
+#: src/libdar/shell_interaction.cpp:988
 msgid "present "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:980
+#: src/libdar/shell_interaction.cpp:989
 msgid "saved   "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:981
+#: src/libdar/shell_interaction.cpp:990
 msgid "absent  "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:982
+#: src/libdar/shell_interaction.cpp:991
 msgid "patch   "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:983
+#: src/libdar/shell_interaction.cpp:992
 msgid "BROKEN  "
 msgstr ""
 
-#: src/libdar/shell_interaction.cpp:984
+#: src/libdar/shell_interaction.cpp:993
 msgid "inode   "
 msgstr ""
 
