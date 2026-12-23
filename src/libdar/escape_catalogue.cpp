@@ -529,6 +529,13 @@ namespace libdar
 			    {
 				if(!pdesc->esc->skip_to_next_mark(escape::seqt_failed_backup, false))
 				    throw SRC_BUG;
+
+				    // first checking whether a cat_etoile has to be removed from corres map
+
+				cat_entree::del_mirage(ref, ceci->corres);
+
+				    // no we can remove the seqt_failed_backup flagged entry
+
 				if(ref != nullptr)
 				{
 				    delete ref;

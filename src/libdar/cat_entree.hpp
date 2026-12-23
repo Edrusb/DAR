@@ -80,6 +80,13 @@ namespace libdar
 				bool only_detruit,
 				bool small);
 
+	    /// update the corres map when a mirage is about to be destroy
+
+	    /// \note when the mirage is the last survivor pointing to a given cat_etoile
+	    /// this cat_etoile will be destroyed and the corres map must not keep a pointer
+	    /// to it.
+	static void del_mirage(const cat_entree* ref, std::map <infinint, cat_etoile*> & corres);
+
 	    /// setup an object when read from filesystem
 	cat_entree(saved_status val): xsaved(val) {};
 

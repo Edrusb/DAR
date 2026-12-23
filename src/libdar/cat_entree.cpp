@@ -242,6 +242,34 @@ namespace libdar
         return ret;
     }
 
+    void cat_entree::del_mirage(const cat_entree* ref, std::map <infinint, cat_etoile*> & corres)
+    {
+	const cat_mirage* ref_m = dynamic_cast<const cat_mirage*>(ref);
+	if(ref_m != nullptr)
+	{
+	    cat_etoile* star = ref_m->get_etoile();
+
+	    if(star == nullptr)
+		throw SRC_BUG;
+
+	    if(star->get_ref_count() == 1)
+	    {
+		    // we must remove the corresponding entry from corres
+
+		map<infinint, cat_etoile*>::iterator it = corres.begin();
+		while(it != corres.end() && it->second != star)
+		    ++it;
+
+		if(it != corres.end())
+		    corres.erase(it);
+		else
+		    throw SRC_BUG;
+		    // the cat_etoile/etiquette pair should be found in corres
+		    // as added by the previous call to cat_entree::read()
+	    }
+	}
+    }
+
     cat_entree::cat_entree(const smart_pointer<pile_descriptor> & x_pdesc, bool small, saved_status val): xsaved(val)
     {
 	if(small && x_pdesc->esc == nullptr)
