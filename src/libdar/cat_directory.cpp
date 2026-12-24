@@ -567,7 +567,7 @@ namespace libdar
 	fils.erase(ut);
 #endif
 
-	    // recording the address of the object to remove
+	    // recording the address of the object to remove from cat_directory lists and to delete right after that
 	cat_nomme *obj = *ot;
 
 	    // updating the corres map if this is the last mirage pointing to its cat_etoile
@@ -585,6 +585,7 @@ namespace libdar
 		// and have 'it' pointing to it again after the call to erase()
 	    cat_nomme* it_points_to = (it == ordered_fils.end()) ? nullptr : *it;
 
+		// this removes the entry in the ordered list, but the object (*obj) is still allocated
 	    (void)ordered_fils.erase(ot);
 
 	    if(it_points_to == nullptr)
