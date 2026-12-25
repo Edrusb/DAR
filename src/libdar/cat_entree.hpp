@@ -85,6 +85,8 @@ namespace libdar
 	    /// \note when the mirage is the last survivor pointing to a given cat_etoile
 	    /// this cat_etoile will be destroyed and the corres map must not keep a pointer
 	    /// to it.
+	    /// \note this is recursive, if the provided entry is a cat_directory all cat_mirage
+	    /// found in that directory tree are de-referenced from the corres map
 	static void del_mirage(const cat_entree* ref, std::map <infinint, cat_etoile*> & corres);
 
 	    /// setup an object when read from filesystem

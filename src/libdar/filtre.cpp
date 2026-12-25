@@ -2408,8 +2408,6 @@ namespace libdar
 						    if(al_dir != nullptr)
 						    {
 							infinint tree_size = al_dir->get_tree_size();
-							map<infinint, infinint> tiquettes;
-							map<infinint, infinint>::iterator ut;
 
 							st.add_to_ignored(tree_size);
 							st.sub_from_treated(tree_size);
@@ -2419,30 +2417,7 @@ namespace libdar
 							cat.skip_read_to_parent_dir();
 
 							    // updating corres_copy with hard_link that will be destroyed due to directory deletion
-							tiquettes.clear();
-							al_dir->get_etiquettes_found_in_tree(tiquettes);
-							ut = tiquettes.begin();
-							while(ut != tiquettes.end())
-							{
-							    map<infinint, cat_etoile *>::iterator it = corres_copy.find(ut->first);
-
-							    if(it == corres_copy.end())
-								throw SRC_BUG; // unknown etiquettes found in directory tree
-
-							    if(it->second->get_ref_count() < ut->second)
-								throw SRC_BUG;
-								// more reference found in directory tree toward this cat_etoile than
-								// this cat_etoile is aware of !
-
-							    if(it->second->get_ref_count() == ut->second)
-								    // this cat_etoile will disapear because all its reference are located
-								    // in the directory tree we are about to remove, we must clean this
-								    // entry from corres_copy
-								corres_copy.erase(it);
-
-							    ++ut;
-							}
-
+							cat_entree::del_mirage(al_dir, corres_copy);
 
 							if(make_empty_dir)
 							{
