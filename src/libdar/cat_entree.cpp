@@ -246,20 +246,22 @@ namespace libdar
     {
 	const cat_mirage* ref_m = dynamic_cast<const cat_mirage*>(ref);
 	const cat_directory* ref_d = dynamic_cast<const cat_directory*>(ref);
+
 	if(ref_m != nullptr)
 	{
-	    cat_etoile* star = ref_m->get_etoile();
+	    if(ref_m->get_etoile_ref_count() == 0)
+		throw SRC_BUG; // count should be >= 1
 
-	    if(star == nullptr)
-		throw SRC_BUG;
-
-	    if(star->get_ref_count() == 1)
+	    if(ref_m->get_etoile_ref_count() == 1)
 	    {
 		    // we must remove the corresponding entry from corres
 
-		map<infinint, cat_etoile*>::iterator it = corres.begin();
-		while(it != corres.end() && it->second != star)
-		    ++it;
+		map<infinint, cat_etoile*>::iterator it = corres.find(ref_m->get_etiquette());
+
+		    // sanity check
+		const cat_inode *ptr_ino = ref_m->get_inode();
+		if(ptr_ino == nullptr)
+		    throw SRC_BUG;
 
 		if(it != corres.end())
 		    corres.erase(it);
