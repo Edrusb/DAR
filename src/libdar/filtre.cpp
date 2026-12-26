@@ -110,29 +110,6 @@ namespace libdar
 	/// \note result is the set of EA of ref1 to which those of ref2 are added if not already present in ref1
     static void merge_ea(const ea_attributs & ref1, const ea_attributs & ref2, ea_attributs  &res);
 
-	/// to clone an "cat_entree" taking hard links into account
-
-	/// \param[in] ref is the named entry to be cloned
-	/// \param[in,out] hard_link_base is the datastructure that gather/maps hard_links information
-	/// \param[in] etiquette_offset is the offset to apply to etiquette (to not mix several hard-link sets using the same etiquette number in different archives)
-	/// \return a pointer to the new allocated clone object (to be deleted by the delete operator by the caller)
-    static cat_entree *make_clone(const cat_nomme *ref,
-				  map<infinint, cat_etoile*> & hard_link_base,
-				  const infinint & etiquette_offset);
-
-	/// remove an entry hardlink from a given hard_link database
-
-	/// \param[in] mir is a pointer to the cat_mirage object to delete
-	/// \param[in,out] hard_link_base is the datastructure used to gather/map hard_links information
-	/// \note if the cat_mirage object is the last one pointing to a given "cat_etoile" object
-	/// deleting this cat_mirage will delete the "cat_etoile" object automatically (see destructor implementation of these classes).
-	/// However, one need to remove from the database the reference to this "cat_etoile *" that is about to me removed by the caller
-    static void clean_hard_link_base_from(const cat_mirage *mir, map<infinint, cat_etoile *> & hard_link_base);
-
-
-	/// modify the hard_link_base to avoid hole in the numbering of etiquettes (map size == highest etiquette number)
-    static void normalize_link_base(map<infinint, cat_etoile *> & hard_link_base);
-
 	/// transfer EA from one cat_inode to another as defined by the given action
 
 	/// \param[in] dialog for user interaction
@@ -1918,7 +1895,6 @@ namespace libdar
 	const cat_entree *e = nullptr;
 	U_I index = 0;
 	defile juillet = FAKE_ROOT;
-	map <infinint, cat_etoile *> corres_copy;
 	infinint etiquette_offset = 0;
 	const cat_eod tmp_eod;
 
@@ -1980,7 +1956,7 @@ namespace libdar
 			    {
 				if(subtree.is_covered(juillet.get_path()) && (e_dir != nullptr || filtre.is_covered(e_nom->get_name())))
 				{
-				    cat_entree *dolly = make_clone(e_nom, corres_copy, etiquette_offset);
+				    cat_entree *dolly = cat.make_clone_to_add(e_nom, etiquette_offset);
 
 					// now that we have a clone object we must add the copied object to the catalogue, respecting the overwriting constaints
 
@@ -2242,10 +2218,10 @@ namespace libdar
 						    }
 						}
 
-						    // we may need to clean the corres_copy map
+						    // we may need to derefence the clone from the catalogue
 
 						if(dolly_mir != nullptr)
-						    clean_hard_link_base_from(dolly_mir, corres_copy);
+						    cat.remove_clone_to_add(dolly_mir);
 
 						    // now we can safely destroy the clone object
 
@@ -2353,7 +2329,7 @@ namespace libdar
 							// we remove both objects in overwriting conflict: here for now the dolly clone of the to be added
 
 						    if(dolly_mir != nullptr)
-							clean_hard_link_base_from(dolly_mir, corres_copy);
+							cat.remove_clone_to_add(dolly_mir);
 
 						    if(dolly_dir != nullptr)
 						    {
@@ -2369,7 +2345,7 @@ namespace libdar
 						}
 
 
-						    // we must remove the existing entry present in the catalogue to make room for the new entry to be added
+						    // we decrement counters corresponding to the entry that will be overwriten
 
 						if(dolly_dir == nullptr || al_dir == nullptr || act_data == data_remove) // one or both are not directory we effectively must remove the entry from the catalogue
 						{
@@ -2389,11 +2365,7 @@ namespace libdar
 						    {
 							    // update back hard link counter
 							st.decr_hard_links();
-
-							    // cleaning the corres_copy map from the pointed to cat_etoile object reference if necessary
-							clean_hard_link_base_from(al_mir, corres_copy);
 						    }
-
 
 						    if(al_det != nullptr)
 							st.decr_deleted();
@@ -2415,9 +2387,6 @@ namespace libdar
 							st.sub_from_hard_links(al_dir->get_tree_mirage_num());
 
 							cat.skip_read_to_parent_dir();
-
-							    // updating corres_copy with hard_link that will be destroyed due to directory deletion
-							cat_entree::del_mirage(al_dir, corres_copy);
 
 							if(make_empty_dir)
 							{
@@ -2452,6 +2421,7 @@ namespace libdar
 						else // both existing and the one to add are directories we can proceed to the merging of their contents
 						{
 						    cat.re_add_in_replace(*dolly_dir);
+						    cat.remove_clone_to_add(dolly_dir); // for sanity but useless as this is a cat_directory not a cat_mirage object
 						    delete dolly;
 						    dolly = nullptr;
 						}
@@ -2472,10 +2442,10 @@ namespace libdar
 						    // because it will have to be removed when restoring the decremental backup.
 
 
-						    // we may need to clean the corres_copy map
+						    // we may need to dereference the clone from the catalogue
 						if(dolly_mir != nullptr)
 						{
-						    clean_hard_link_base_from(dolly_mir, corres_copy);
+						    cat.remove_clone_to_add(dolly);
 						    dolly_mir = nullptr;
 						}
 
@@ -2637,9 +2607,9 @@ namespace libdar
 			    }
 			}
 		    }
-		    normalize_link_base(corres_copy);
+		    cat.normalize_link_base();
 		    index++;  // next archive
-		    etiquette_offset = corres_copy.size();
+		    etiquette_offset = cat.get_number_of_hard_linked_inodes();
 		}
 	    }
 	    catch(Ethread_cancel & e)
@@ -4460,151 +4430,6 @@ namespace libdar
 	while(ref2.read(ent_key, ent_val))
 	    if(!res.find(ent_key, val))
 		res.add(ent_key, ent_val);
-    }
-
-
-    static cat_entree *make_clone(const cat_nomme *ref,
-				  map<infinint, cat_etoile*> & hard_link_base,
-				  const infinint & etiquette_offset)
-    {
-	cat_entree *dolly = nullptr; // will be the address of the cloned object
-	string the_name;
-	const cat_mirage *ref_mir = dynamic_cast<const cat_mirage *>(ref);
-
-	if(ref == nullptr)
-	    throw SRC_BUG;
-
-	the_name = ref->get_name();
-
-
-	if(ref_mir != nullptr) // this is hard linked inode
-	{
-		// check whether this is the first time we see this file (in list of file covered by the file masks)
-	    map <infinint, cat_etoile *>::iterator it = hard_link_base.find(ref_mir->get_etiquette() + etiquette_offset);
-	    if(it == hard_link_base.end()) // this inode has not been yet recorded in the resulting archive
-	    {
-		cat_etoile *filante = nullptr;
-		dolly = ref_mir->get_inode()->clone(); // we must clone the attached inode
-		try
-		{
-		    cat_inode *dollinode = dynamic_cast<cat_inode *>(dolly);
-
-		    if(dollinode == nullptr)
-			throw Ememory("filtre:make_clone");
-
-		    infinint shift_etiquette = ref_mir->get_etiquette() + etiquette_offset;
-		    filante = new (nothrow) cat_etoile(dollinode, shift_etiquette);
-		    if(filante == nullptr)
-			throw Ememory("make_clone");
-		    try
-		    {
-			dolly = nullptr; // the inode is now managed by filante
-			dolly = new (nothrow) cat_mirage(the_name, filante);
-			if(dolly == nullptr)
-			    throw Ememory("make_clone");
-			try
-			{
-			    hard_link_base[shift_etiquette] = filante; // we now record this file_etiquette in the map of already enrolled hard_link sets
-			}
-			catch(...)
-			{
-			    filante = nullptr; // now managed by the cat_mirage pointed to by dolly
-			    throw;
-			}
-		    }
-		    catch(...)
-		    {
-			if(filante != nullptr)
-			{
-			    delete filante;
-			    filante = nullptr;
-			}
-			throw;
-		    }
-		}
-		catch(...)
-		{
-		    if(dolly != nullptr)
-		    {
-			delete dolly;
-			dolly = nullptr;
-		    }
-		    throw;
-		}
-	    }
-	    else // already added to archive
-		dolly = new (nothrow) cat_mirage(the_name, it->second); // we make a new cat_mirage pointing to the cat_etoile already involved in the catalogue under construction
-	}
-	else // not a hard_link file
-	    dolly = ref->clone();  // we just clone the entry
-
-	if(dolly == nullptr)
-	    throw Ememory("make_clone");
-
-	return dolly;
-    }
-
-
-    static void clean_hard_link_base_from(const cat_mirage *mir, map<infinint, cat_etoile *> & hard_link_base)
-    {
-	if(mir->get_etoile_ref_count().is_zero())
-	    throw SRC_BUG; // count should be >= 1
-
-	if(mir->get_etoile_ref_count() == 1)
-	{
-	    map<infinint, cat_etoile *>::iterator it = hard_link_base.find(mir->get_etiquette());
-	    const cat_inode *al_ptr_ino = mir->get_inode();
-	    if(al_ptr_ino == nullptr)
-		throw SRC_BUG;
-	    if(it == hard_link_base.end())
-		throw SRC_BUG; // the cat_etoile object pointed to by dolly_mir should be known by corres_copy
-	    hard_link_base.erase(it);
-	}
-    }
-
-    static void normalize_link_base(map<infinint, cat_etoile *> & hard_link_base)
-    {
-	infinint max_val = 0;
-	map<infinint, cat_etoile *>::iterator it, ut;
-	infinint num_etoile = hard_link_base.size();
-	infinint search = 0;
-
-	    // first pass, looking highest etiquette number
-
-	for(it = hard_link_base.begin(); it != hard_link_base.end(); ++it)
-	{
-	    if(it->first > max_val)
-		max_val = it->first;
-	}
-
-	    // second pass, looking for holes and moving highest value to fill the gap in
-
-	while(search < num_etoile)
-	{
-	    it = hard_link_base.find(search);
-	    if(it == hard_link_base.end())
-	    {
-		    // unused etiquette value, looking for the higest value
-		do
-		{
-		    if(max_val <= search)
-			throw SRC_BUG; // num_etoile > 0, but we cannot find a cat_etoile to move into the hole
-		    ut = hard_link_base.find(max_val);
-		    --max_val;
-		}
-		while(ut == hard_link_base.end());
-
-		    // we can now renumber cat_etoile tmp from max_val to search
-
-		cat_etoile *tmp = ut->second;
-		if(tmp == nullptr)
-		    throw SRC_BUG;
-		tmp->change_etiquette(search);
-		hard_link_base.erase(ut);
-		hard_link_base[search] = tmp;
-	    }
-	    ++search;
-	}
     }
 
     static const crit_action *make_overwriting_for_only_deleted()

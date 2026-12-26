@@ -40,7 +40,7 @@ namespace libdar
 	x_ver.set_edition(macro_tools_supported_version);
 	x_ver.set_compression_algo(compression::none);
 	x_lax = false;
-	corres.clear();
+	get_hard_link_map().clear();
 	status = ec_completed; // yes, with that constructor, the catalogue contains all known object and entree do not miss any field
 	cat_det = nullptr;
 	min_read_offset = 0;
@@ -66,7 +66,7 @@ namespace libdar
 	x_ver = ver;
 	known_sig = known_signatories;
 	x_lax = lax;
-	corres.clear();
+	get_hard_link_map().clear();
 	status = ec_init; // with that constructor, the catalogue starts empty and get completed entry by entry each time a one asks for its contents (read() method)
 	cat_det = nullptr;
 	min_read_offset = 0;
@@ -520,7 +520,7 @@ namespace libdar
 						   pdesc,
 						   x_ver.get_edition(),
 						   ceci->access_stats(),
-						   ceci->corres,
+						   ceci->get_hard_link_map(),
 						   x_ver.get_compression_algo(),
 						   false, // lax mode
 						   false, // only_detruit
@@ -530,9 +530,9 @@ namespace libdar
 				if(!pdesc->esc->skip_to_next_mark(escape::seqt_failed_backup, false))
 				    throw SRC_BUG;
 
-				    // first checking whether a cat_etoile has to be removed from corres map
+				    // first checking whether a cat_etoile has to be removed from hard link map
 
-				cat_entree::del_mirage(ref, ceci->corres);
+				cat_entree::del_mirage(ref, ceci->get_hard_link_map());
 
 				    // no we can remove the seqt_failed_backup flagged entry
 
@@ -653,8 +653,6 @@ namespace libdar
 			}
 			else
 			{
-				// we no more need the hard link correspondance map so we free the memory it uses
-			    ceci->corres.clear();
 			    ceci->status = ec_detruits;
 			    label tmp;
 			    tmp.clear();
@@ -927,7 +925,6 @@ namespace libdar
 	x_ver = ref.x_ver;
 	known_sig = ref.known_sig;
 	x_lax = ref.x_lax;
-	corres = ref.corres;
 	status = ref.status;
 	if(ref.cat_det == nullptr)
 	    cat_det = nullptr;
@@ -968,7 +965,7 @@ namespace libdar
 	case ec_marks:
 	case ec_eod:
 	    get_ui().message(gettext("Resetting the sequential reading process of the archive contents while it is not finished, will make all data unread so far becoming inaccessible"));
-	    corres.clear();
+	    get_hard_link_map().clear();
 	    status = ec_completed;
 	    break;
 	case ec_detruits:

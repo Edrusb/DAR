@@ -160,6 +160,28 @@ namespace libdar
 	const cat_directory & get_current_add_dir() const { if(current_add == nullptr) throw SRC_BUG; return *current_add; };
 	void remove_in_current_add(const std::string & name); ///< remove entry of given name that was added
 
+	    /// make a clone from the given argument that is linked but not added to this catalogue
+
+	    /// \return the newly allocated object is not part of the catalogue, it can be deleted but must be
+	    /// first dereferenced calling remove_clone_to_add().
+
+	    /// \note the created clone is linked when it is a cat_mirage (hard_link) possibly by pointing
+	    /// to cat_etoile of this catalogue. But the object is not added (not linked to a parent cat_directory)
+	    /// two possibilities after adapting this clone is to step back and dereferrence it as hard link
+	    /// using the remove_clone_to_add(), or go one step further and call add() at which time the
+	    /// cloned object is managed but this catalogue and must not be deleted.
+	cat_entree* make_clone_to_add(const cat_nomme *ref,
+				      const infinint & etiquette_offset);
+
+
+	    /// unlink from this catalogue the not yet added clone created using make_clone_to_add()
+	void remove_clone_to_add(const cat_entree *clone);
+
+	    /// used to remove hole in numbering of hard linked inode (usually done after merging catalogues)
+	void normalize_link_base();
+
+	    /// return the number of hard linked inode in this catalogue (including possible clones not yet added)
+	infinint get_number_of_hard_linked_inodes() const { return corres.size(); };
 
 	    // Comparison methods. The comparision is here also iterative and uses its specific current_compare directory pointer
 
@@ -299,11 +321,12 @@ namespace libdar
 	    /// let inherited class tell when memory release has completed
 	void set_mem_released() { mem_released = true; };
 
-	    /// for escape catalogue to provide its internal map to be updated when removing or overwriting the last hard link of an inode
-	virtual std::map<infinint, cat_etoile*> *get_hard_link_map() const { return nullptr; };
+	    /// for inherited classes to access the etiquette -> cat_etoile correspondance
+	std::map<infinint, cat_etoile*> & get_hard_link_map() { return corres; };
 
     private :
         cat_directory *contenu;                   ///< catalogue contents
+	std::map<infinint, cat_etoile *> corres;  ///< to be able to add a new mirage knowning its etiquette. This map gives the corresponding cat_etoile
         mutable path out_compare;                 ///< stores the missing directory structure, when extracting
         mutable cat_directory *current_compare;   ///< points to the current directory when comparing
         mutable cat_directory *current_add;       ///< points to the directory where to add the next file with add_file;
