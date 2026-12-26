@@ -11,6 +11,8 @@ from 2.8.6 to 2.8.7
   invalid) archive is read by libdar in sequential-read mode. A normally
   generated archive or backup does not lead to that issue, nor a crafted
   archive/backup in normal mode (without --sequential-read option).
+- fixed display bug met when restoring with -f and -w option a hardlined
+  inode which appears in two different directories under the same name.
 
 from 2.8.5 to 2.8.6
 - fixing bug met when restoring backup in dry-run mode (--empty option)
