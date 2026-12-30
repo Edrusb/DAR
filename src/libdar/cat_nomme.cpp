@@ -41,6 +41,14 @@ namespace libdar
 	    tools_read_string(*(pdesc->esc), xname);
 	else
 	    tools_read_string(*(pdesc->stack), xname);
+
+	    // sanity checks
+
+	if(xname == "." || xname == "..")
+	    throw Erange("cat_nomme::cat_nomme", tools_printf(gettext("Invalide file name %S found in archive"), &xname));
+
+	if(xname == "")
+	    throw Erange("cat_nomme::cat_nomme", gettext("Invalide empty file name found in archive"));
     }
 
     bool cat_nomme::operator == (const cat_entree & ref) const
