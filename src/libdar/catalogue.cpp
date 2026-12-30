@@ -124,7 +124,6 @@ namespace libdar
 	string tmp;
 	saved_status st;
 	unsigned char base;
-	map <infinint, cat_etoile *> corres;
 	crc *calc_crc = nullptr;
 	crc *read_crc = nullptr;
 	contenu = nullptr;
