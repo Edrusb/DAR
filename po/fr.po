@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: DAR 2.7.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Edrusb/DAR/issues\n"
-"POT-Creation-Date: 2026-12-23 15:18+0100\n"
-"PO-Revision-Date: 2026-08-19 13:08+0200\n"
+"POT-Creation-Date: 2026-12-30 22:05+0100\n"
+"PO-Revision-Date: 2026-12-30 22:13+0100\n"
 "Last-Translator: Denis Corbin <dar.linux@free.fr>\n"
 "Language-Team: French <traduc@traduc.org>\n"
 "Language: fr\n"
@@ -3483,7 +3483,7 @@ msgstr ""
 "Impossible de trouver la séquence d'échappement pour le chemin d'origine de "
 "la sauvegarde"
 
-#: src/libdar/escape_catalogue.cpp:551
+#: src/libdar/escape_catalogue.cpp:558
 msgid ""
 "Escape sequences used for reading lead the archive to place some files out "
 "of the specified root. To overcome this problem, try reading the archive in "
@@ -3497,7 +3497,7 @@ msgstr ""
 "l'archive avec Parchive si des fichiers de redondance ont été crées ou en "
 "dernier lieu essayez de lire l'archive en mode relax"
 
-#: src/libdar/escape_catalogue.cpp:554
+#: src/libdar/escape_catalogue.cpp:561
 msgid ""
 "LAX MODE: Archive directory structure is corrupted, it would lead to place "
 "some files out of the specified root directory. Restoring different "
@@ -3508,7 +3508,7 @@ msgstr ""
 "placer des fichiers en dehors de sa racine. Restauration du contenu de tels "
 "répertoires à la racine et non en dehors"
 
-#: src/libdar/escape_catalogue.cpp:569
+#: src/libdar/escape_catalogue.cpp:576
 msgid ""
 "LAX MODE: found unknown catalogue entry, assuming data corruption occurred. "
 "Skipping to the next entry, this may lead to improper directory structure "
@@ -3519,12 +3519,12 @@ msgstr ""
 "conduire à une mauvaise restauration de la structure de répertoires, si "
 "cette entrée corrompue était un répertoire"
 
-#: src/libdar/escape_catalogue.cpp:576
+#: src/libdar/escape_catalogue.cpp:583
 msgid "Corrupted entry following an escape mark in the archive"
 msgstr ""
 "Entrée corrompue dans l'archive à la suite d'une séquence d'échappement"
 
-#: src/libdar/escape_catalogue.cpp:640
+#: src/libdar/escape_catalogue.cpp:647
 msgid ""
 "Uncompleted archive! Assuming it has been interrupted during the backup "
 "process. If an error has been reported just above, simply ignore it, this is "
@@ -3535,12 +3535,12 @@ msgstr ""
 "l'ignorer, il s'agit du fichier qui était en cours de sauvegarde au moment "
 "de l'interruption."
 
-#: src/libdar/escape_catalogue.cpp:675
+#: src/libdar/escape_catalogue.cpp:680
 msgid "Cannot extract from the internal catalogue the list of files to remove"
 msgstr ""
 "Impossible d'extraire du catalogue interne la liste des fichiers à effacer"
 
-#: src/libdar/escape_catalogue.cpp:742 src/libdar/i_archive.cpp:289
+#: src/libdar/escape_catalogue.cpp:747 src/libdar/i_archive.cpp:289
 #: src/libdar/i_archive.cpp:323
 msgid ""
 "Archive internal catalogue is not identically signed as the archive itself, "
@@ -3550,7 +3550,7 @@ msgstr ""
 "l'archive elle-même, c'est probablement le signe d'une compromission de "
 "l'archive"
 
-#: src/libdar/escape_catalogue.cpp:758
+#: src/libdar/escape_catalogue.cpp:763
 msgid ""
 "Archive internal catalogue is properly signed but its content does not match "
 "the tape marks used so far for sequentially reading. Possible data "
@@ -3566,7 +3566,7 @@ msgstr ""
 "celle extraites en mode drect, on peut considérer que l'archive a été "
 "modifié suite depuis sa création."
 
-#: src/libdar/escape_catalogue.cpp:963
+#: src/libdar/escape_catalogue.cpp:967
 msgid ""
 "Resetting the sequential reading process of the archive contents while it is "
 "not finished, will make all data unread so far becoming inaccessible"
@@ -3842,13 +3842,13 @@ msgstr "Requête partielle reçue, opération abandonnée\n"
 msgid "Corrupted data read on pipe"
 msgstr "Les données lues depuis un tube sont corrompues"
 
-#: src/libdar/filtre.cpp:268 src/libdar/filtre.cpp:659
-#: src/libdar/filtre.cpp:1278 src/libdar/filtre.cpp:1462
-#: src/libdar/filtre.cpp:2769
+#: src/libdar/filtre.cpp:245 src/libdar/filtre.cpp:636
+#: src/libdar/filtre.cpp:1255 src/libdar/filtre.cpp:1439
+#: src/libdar/filtre.cpp:2714
 msgid "Inspecting directory "
 msgstr "Inspection d'un répertoire "
 
-#: src/libdar/filtre.cpp:311
+#: src/libdar/filtre.cpp:288
 #, c-format
 msgid ""
 "File %S has changed during backup and is probably not saved in a valid state "
@@ -3858,7 +3858,7 @@ msgstr ""
 "sauvé un état valide (\"fichier sale\"), voulez-vous malgré tout le "
 "considérer pour la restauration ?"
 
-#: src/libdar/filtre.cpp:321
+#: src/libdar/filtre.cpp:298
 msgid ""
 "File had changed during backup and had been copied another time, restoring "
 "the next copy of file: "
@@ -3866,7 +3866,7 @@ msgstr ""
 "Le fichier a changé lors de sauvegarde mais a été sauvé plusieurs fois, "
 "restauration de la copie suivante : "
 
-#: src/libdar/filtre.cpp:394
+#: src/libdar/filtre.cpp:371
 #, c-format
 msgid ""
 "The just restored file %S has been marked as dirty (sequential reading can "
@@ -3878,7 +3878,7 @@ msgstr ""
 "fichier), voulez-vous supprimer le fichier sale qui vient juste d'être "
 "restauré ?"
 
-#: src/libdar/filtre.cpp:401
+#: src/libdar/filtre.cpp:378
 #, c-format
 msgid ""
 "The just restored file %S has been marked as dirty (sequential reading can "
@@ -3890,32 +3890,32 @@ msgstr ""
 "fichier), suppression du fichier sale qui vient juste d'être restauré, "
 "puisqu'il a été demandé d'ignorer ce type de fichier"
 
-#: src/libdar/filtre.cpp:403
+#: src/libdar/filtre.cpp:380
 #, c-format
 msgid "Removing the dirty file %S"
 msgstr "Suppression du fichier sale %S"
 
-#: src/libdar/filtre.cpp:476
+#: src/libdar/filtre.cpp:453
 msgid " not restored (user choice)"
 msgstr " non restauré (choix de l'utilisateur)"
 
-#: src/libdar/filtre.cpp:480
+#: src/libdar/filtre.cpp:457
 msgid "No file in this directory will be restored."
 msgstr "Aucun fichier de ce répertoire ne sera restauré."
 
-#: src/libdar/filtre.cpp:498
+#: src/libdar/filtre.cpp:475
 msgid "Error while restoring "
 msgstr "Erreur lors de la restauration de "
 
-#: src/libdar/filtre.cpp:503
+#: src/libdar/filtre.cpp:480
 msgid "Warning! No file in that directory will be restored: "
 msgstr "Attention ! Aucun fichier de ce répertoire ne sera restauré : "
 
-#: src/libdar/filtre.cpp:700
+#: src/libdar/filtre.cpp:677
 msgid "Recording hard link into the archive: "
 msgstr "Enregistrement de lien dur dans l'archive : "
 
-#: src/libdar/filtre.cpp:767
+#: src/libdar/filtre.cpp:744
 #, c-format
 msgid ""
 "SECURITY WARNING! SUSPICIOUS FILE %S: ctime changed since archive of "
@@ -3925,68 +3925,68 @@ msgstr ""
 "depuis que l'archive de référence a été faite, alors qu'aucune autre "
 "propriété de cette inode n'a changé"
 
-#: src/libdar/filtre.cpp:1121
+#: src/libdar/filtre.cpp:1098
 msgid "Error while saving "
 msgstr "Erreur lors de la sauvegarde de "
 
-#: src/libdar/filtre.cpp:1136
+#: src/libdar/filtre.cpp:1113
 msgid "NO FILE IN THAT DIRECTORY CAN BE SAVED."
 msgstr "AUCUN FICHIER DE CE RÉPERTOIRE NE PEUT ÊTRE SAUVÉ."
 
-#: src/libdar/filtre.cpp:1141
+#: src/libdar/filtre.cpp:1118
 msgid "Cannot write down the archive: "
 msgstr "Impossible d'écrire l'archive : "
 
-#: src/libdar/filtre.cpp:1158
+#: src/libdar/filtre.cpp:1135
 msgid ", compression ratio "
 msgstr ", taux de compression "
 
-#: src/libdar/filtre.cpp:1164
+#: src/libdar/filtre.cpp:1141
 #, c-format
 msgid "Finished Inspecting directory %S , saved %S%S"
 msgstr "Fin de l'inspection du répertoire %S , sauvé %S%S"
 
-#: src/libdar/filtre.cpp:1270
+#: src/libdar/filtre.cpp:1247
 msgid "SKIPPED (hard link in sequential read mode): "
 msgstr "SAUTÉ (lien dur en mode sequentiel) : "
 
-#: src/libdar/filtre.cpp:1306
+#: src/libdar/filtre.cpp:1283
 msgid "OK   "
 msgstr "OK   "
 
-#: src/libdar/filtre.cpp:1317 src/libdar/filtre.cpp:1349
+#: src/libdar/filtre.cpp:1294 src/libdar/filtre.cpp:1326
 msgid "DIFF "
 msgstr "DIFF "
 
-#: src/libdar/filtre.cpp:1349
+#: src/libdar/filtre.cpp:1326
 msgid ": file not present in filesystem"
 msgstr " : fichier absent du système de fichiers"
 
-#: src/libdar/filtre.cpp:1401
+#: src/libdar/filtre.cpp:1378
 msgid "ERR  "
 msgstr "ERR  "
 
-#: src/libdar/filtre.cpp:1487
+#: src/libdar/filtre.cpp:1464
 msgid "Data"
 msgstr "Données"
 
-#: src/libdar/filtre.cpp:1496
+#: src/libdar/filtre.cpp:1473
 msgid "Can't read saved data."
 msgstr "Impossible de lire les données sauvegardées."
 
-#: src/libdar/filtre.cpp:1542
+#: src/libdar/filtre.cpp:1519
 msgid "CRC error: data corruption."
 msgstr "Erreur de parité : données corrompues."
 
-#: src/libdar/filtre.cpp:1645
+#: src/libdar/filtre.cpp:1622
 msgid "OK  "
 msgstr "OK  "
 
-#: src/libdar/filtre.cpp:1681
+#: src/libdar/filtre.cpp:1658
 msgid "ERR "
 msgstr "ERR "
 
-#: src/libdar/filtre.cpp:1822
+#: src/libdar/filtre.cpp:1799
 msgid ""
 "Decremental mode is useless when merging is not applied to both an archive "
 "of reference and an auxiliary archive of reference. Ignore decremental mode "
@@ -3996,58 +3996,58 @@ msgstr ""
 "archive de référence et à une archive auxiliaire de référence. Ignorer le "
 "mode décrémental et continuer ?"
 
-#: src/libdar/filtre.cpp:1956
+#: src/libdar/filtre.cpp:1932
 msgid "first"
 msgstr "première"
 
-#: src/libdar/filtre.cpp:1959
+#: src/libdar/filtre.cpp:1935
 msgid "second"
 msgstr "deuxième"
 
-#: src/libdar/filtre.cpp:1962
+#: src/libdar/filtre.cpp:1938
 msgid "next"
 msgstr "suivante"
 
-#: src/libdar/filtre.cpp:1965
+#: src/libdar/filtre.cpp:1941
 #, c-format
 msgid "Merging/filtering files from the %s archive..."
 msgstr "Fusion/Filtrage des fichiers de l'archive %s ..."
 
-#: src/libdar/filtre.cpp:2047
+#: src/libdar/filtre.cpp:2023
 msgid "overwritten"
 msgstr "écrasé"
 
-#: src/libdar/filtre.cpp:2051 src/libdar/filtre.cpp:2095
+#: src/libdar/filtre.cpp:2027 src/libdar/filtre.cpp:2071
 msgid "dropped from the archive and marked as already saved"
 msgstr "retiré de l'archive et marqué comme déjà sauvé"
 
-#: src/libdar/filtre.cpp:2054
+#: src/libdar/filtre.cpp:2030
 msgid "removed"
 msgstr "supprimé"
 
-#: src/libdar/filtre.cpp:2059
+#: src/libdar/filtre.cpp:2035
 #, c-format
 msgid "Data of file %S is about to be %S, proceed?"
 msgstr "Le fichier %S est sur le point d'être %S, OK?"
 
-#: src/libdar/filtre.cpp:2088
+#: src/libdar/filtre.cpp:2064
 msgid "replaced"
 msgstr "remplacé"
 
-#: src/libdar/filtre.cpp:2091
+#: src/libdar/filtre.cpp:2067
 msgid "removed from the archive"
 msgstr "supprimé de l'archive"
 
-#: src/libdar/filtre.cpp:2098
+#: src/libdar/filtre.cpp:2074
 msgid "merged with possible overwriting"
 msgstr "fusionné avec écrasement possible"
 
-#: src/libdar/filtre.cpp:2103
+#: src/libdar/filtre.cpp:2079
 #, c-format
 msgid "EA and FSA of file %S are about to be %S, proceed?"
 msgstr "Les EA et FSA du le fichier %S sont sur le point d'être %S, d'accord ?"
 
-#: src/libdar/filtre.cpp:2169
+#: src/libdar/filtre.cpp:2145
 #, c-format
 msgid ""
 "EA and FSA of file %S from first archive have been updated with those of "
@@ -4056,7 +4056,7 @@ msgstr ""
 "Les EA et FSA du fichier %S de la première archive ont été mis à jour avec "
 "ceux du fichier de même nom provenant de l'archive auxiliaire"
 
-#: src/libdar/filtre.cpp:2179
+#: src/libdar/filtre.cpp:2155
 #, c-format
 msgid ""
 "EA of file %S from first archive have been dropped and marked as already "
@@ -4065,7 +4065,7 @@ msgstr ""
 "Les Attributs Étendus du fichier %S de la première archive ont été retirés "
 "et marqués comme déjà sauvés"
 
-#: src/libdar/filtre.cpp:2185
+#: src/libdar/filtre.cpp:2161
 #, c-format
 msgid ""
 "FSA of file %S from first archive have been dropped and marked as already "
@@ -4074,25 +4074,25 @@ msgstr ""
 "Les FSA du fichier %S de la première archive ont été retirés et marqués "
 "comme déjà sauvés"
 
-#: src/libdar/filtre.cpp:2195 src/libdar/filtre.cpp:2343
+#: src/libdar/filtre.cpp:2171 src/libdar/filtre.cpp:2319
 #, c-format
 msgid "EA of file %S from first archive have been removed"
 msgstr ""
 "Les attributs étendus du fichier %S de la première archive ont été retirés"
 
-#: src/libdar/filtre.cpp:2203
+#: src/libdar/filtre.cpp:2179
 #, c-format
 msgid "FSA of file %S from first archive have been removed"
 msgstr "Les FSA du fichier %S de la première archive ont été retirés"
 
-#: src/libdar/filtre.cpp:2217
+#: src/libdar/filtre.cpp:2193
 #, c-format
 msgid "Data of file %S from first archive has been preserved from overwriting"
 msgstr ""
 "Les données du fichier %S de la première archive ont été préservés de "
 "l'écrasement"
 
-#: src/libdar/filtre.cpp:2268
+#: src/libdar/filtre.cpp:2244
 #, c-format
 msgid ""
 "Data of file %S taken from the first archive of reference has been removed"
@@ -4100,7 +4100,7 @@ msgstr ""
 "Les données du fichier %S pris de la première archive de référence ont été "
 "retirés"
 
-#: src/libdar/filtre.cpp:2273
+#: src/libdar/filtre.cpp:2249
 #, c-format
 msgid ""
 "Data of file %S taken from the first archive will be patched using the "
@@ -4109,7 +4109,7 @@ msgstr ""
 "Les données du fichier %S de la première archive vont être patchées avec le "
 "delta binaire présent dans l'archive auxiliaire"
 
-#: src/libdar/filtre.cpp:2278
+#: src/libdar/filtre.cpp:2254
 #, c-format
 msgid ""
 "Data of file %S taken from the first archive of reference has been "
@@ -4118,19 +4118,19 @@ msgstr ""
 "Les données du fichier %S pris de la première archive de référence ont été "
 "écrasées"
 
-#: src/libdar/filtre.cpp:2316
+#: src/libdar/filtre.cpp:2292
 #, c-format
 msgid "EA of file %S has been overwritten"
 msgstr "Les Attributs Étendus du fichier %S ont été écrasés"
 
-#: src/libdar/filtre.cpp:2320 src/libdar/filtre.cpp:2336
+#: src/libdar/filtre.cpp:2296 src/libdar/filtre.cpp:2312
 #, c-format
 msgid "EA of file %S has been overwritten and marked as already saved"
 msgstr ""
 "Les Attributs Étendus du fichier %S ont été écrasés et marqués comme déjà "
 "sauvés"
 
-#: src/libdar/filtre.cpp:2326 src/libdar/filtre.cpp:2331
+#: src/libdar/filtre.cpp:2302 src/libdar/filtre.cpp:2307
 #, c-format
 msgid ""
 "EA of file %S from first archive have been updated with those of the same "
@@ -4139,25 +4139,25 @@ msgstr ""
 "Les Attributs Étendus du fichier %S de la première archive ont été mis à "
 "jour avec ceux du fichier de même nom pris de l'archive auxiliaire"
 
-#: src/libdar/filtre.cpp:2608
+#: src/libdar/filtre.cpp:2553
 msgid " not merged (user choice)"
 msgstr " non fusionné (choix de l'utilisateur)"
 
-#: src/libdar/filtre.cpp:2612
+#: src/libdar/filtre.cpp:2557
 msgid "No file in this directory will be considered for merging."
 msgstr "Aucun fichier de ce répertoire ne sera pris en compte pour la fusion."
 
-#: src/libdar/filtre.cpp:2632
+#: src/libdar/filtre.cpp:2577
 msgid "Error while considering file "
 msgstr "Erreur lors de la prise en compte du fichier : "
 
-#: src/libdar/filtre.cpp:2636
+#: src/libdar/filtre.cpp:2581
 msgid "Warning! No file in this directory will be considered for merging: "
 msgstr ""
 "Attention ! Aucun fichier de ce répertoire ne sera pris en compte pour la "
 "fusion : "
 
-#: src/libdar/filtre.cpp:2673
+#: src/libdar/filtre.cpp:2618
 msgid ""
 "File selection has been aborted. Now building the resulting archive with the "
 "already selected files"
@@ -4165,7 +4165,7 @@ msgstr ""
 "La sélection des fichiers a été interrompue. Construction de l'archive "
 "résultante avec les fichiers déjà sélectionnés"
 
-#: src/libdar/filtre.cpp:2860
+#: src/libdar/filtre.cpp:2805
 #, c-format
 msgid ""
 "Need to activate sparse file detection in order to calculate delta signature "
@@ -4174,56 +4174,56 @@ msgstr ""
 "Il est nécessaire d'activer la détection des fichiers creux afin de calculer "
 "la signature delta pour le fichier creux %S"
 
-#: src/libdar/filtre.cpp:2948
+#: src/libdar/filtre.cpp:2893
 msgid "Adding Hard link to archive: "
 msgstr "Ajout de lien dur à l'archive : "
 
-#: src/libdar/filtre.cpp:2965
+#: src/libdar/filtre.cpp:2910
 #, c-format
 msgid "error met while creating archive: %S"
 msgstr "Erreur lors du test de l'archive : %S"
 
-#: src/libdar/filtre.cpp:3042
+#: src/libdar/filtre.cpp:2987
 msgid "failed reading CRC from file: "
 msgstr "Echec de lecture du CRC depuis le fichier : "
 
-#: src/libdar/filtre.cpp:3070
+#: src/libdar/filtre.cpp:3015
 msgid "Failed reading CRC for EA and FSA: "
 msgstr "Echec de lecture du CRC pour les EA et FSA : "
 
-#: src/libdar/filtre.cpp:3081
+#: src/libdar/filtre.cpp:3026
 msgid "Error met while reading next entry: "
 msgstr "Erreur lors de la lecture de l'entrée suivante : "
 
-#: src/libdar/filtre.cpp:3212
+#: src/libdar/filtre.cpp:3157
 #, c-format
 msgid "Adding only inode metadata to archive: %S"
 msgstr "Enregistrement uniquement des métadonnées dans l'archive : %S"
 
-#: src/libdar/filtre.cpp:3224
+#: src/libdar/filtre.cpp:3169
 msgid "Resaving file without compression: "
 msgstr "Sauve à nouveau mais sans compression: "
 
-#: src/libdar/filtre.cpp:3228
+#: src/libdar/filtre.cpp:3173
 msgid "Delta saving file to archive: "
 msgstr "Sauvegarde sous forme de batch binaire: "
 
-#: src/libdar/filtre.cpp:3230
+#: src/libdar/filtre.cpp:3175
 #, c-format
 msgid "Merging by applying binary patch to %S"
 msgstr "Fusion par application de batch binaire à %S"
 
-#: src/libdar/filtre.cpp:3234
+#: src/libdar/filtre.cpp:3179
 #, c-format
 msgid "Adding %S to archive: %S"
 msgstr "Ajout de %S à l'archive : %S"
 
-#: src/libdar/filtre.cpp:3274 src/libdar/filtre.cpp:3286
+#: src/libdar/filtre.cpp:3219 src/libdar/filtre.cpp:3231
 #, c-format
 msgid "building delta signature with block size of %d bytes"
 msgstr "construction de signature delta avec des blocks de %d octets"
 
-#: src/libdar/filtre.cpp:3378
+#: src/libdar/filtre.cpp:3323
 #, c-format
 msgid ""
 "Failed reading data CRC for %S, file may be damaged and will be marked dirty"
@@ -4231,7 +4231,7 @@ msgstr ""
 "Echec de lecture du CRC de données pour %S, le fichier est probablement "
 "abîmé et sera marqué comme sale"
 
-#: src/libdar/filtre.cpp:3421
+#: src/libdar/filtre.cpp:3366
 #, c-format
 msgid ""
 "Failed setting storage size to zero for this file with missing data CRC, CRC "
@@ -4241,21 +4241,21 @@ msgstr ""
 "CRC, une erreur de CRC sera signalée pour ce fichier lors de la lecture de "
 "l'archive réparée"
 
-#: src/libdar/filtre.cpp:3451
+#: src/libdar/filtre.cpp:3396
 msgid "Copied data does not match CRC"
 msgstr "Les données copiées ne correspondent pas au CRC"
 
-#: src/libdar/filtre.cpp:3480
+#: src/libdar/filtre.cpp:3425
 #, c-format
 msgid "Failed to set fadvise() for file %S, this is not crucial, no problem"
 msgstr ""
 "Echec de fadvise() pour le fichier %S, ce n'est pas crucial, pas de problème"
 
-#: src/libdar/filtre.cpp:3616
+#: src/libdar/filtre.cpp:3561
 msgid " : Failed resaving uncompressed the inode data"
 msgstr " : Echec de la sauvegarde sans compression des données de l'inode"
 
-#: src/libdar/filtre.cpp:3626
+#: src/libdar/filtre.cpp:3571
 msgid ""
 " : Resaving uncompressed the inode data to gain space is not possible, "
 "keeping data compressed"
@@ -4263,7 +4263,7 @@ msgstr ""
 " : Resauver sans compression les données de l'inode pour gagner de la place "
 "n'est pas possible, on conserve les données compressées"
 
-#: src/libdar/filtre.cpp:3670
+#: src/libdar/filtre.cpp:3615
 #, c-format
 msgid ""
 "File has disappeared while we were reading it, cannot check whether it has "
@@ -4272,13 +4272,13 @@ msgstr ""
 "Le fichier a disparu alors que nous étions en train de le lire, impossible "
 "de vérifier s'il a changé lors de sa sauvegarde : %S"
 
-#: src/libdar/filtre.cpp:3728
+#: src/libdar/filtre.cpp:3673
 #, c-format
 msgid ""
 "WARNING! File modified while reading it for backup. Performing retry %i of %i"
 msgstr "ATTENTION ! Fichier modifié pendant sa sauvegarde. Tentative %i sur %i"
 
-#: src/libdar/filtre.cpp:3745
+#: src/libdar/filtre.cpp:3690
 msgid ""
 "WARNING! File modified while reading it for backup. No more retry for that "
 "file to not exceed the wasted byte limit. File is "
@@ -4287,22 +4287,22 @@ msgstr ""
 "nouvelle tentative pour ce fichier afin de de pas dépasser la taille "
 "maximale de gaspillage autorisée. Le fichier est "
 
-#: src/libdar/filtre.cpp:3752
+#: src/libdar/filtre.cpp:3697
 msgid ""
 "WARNING! File modified while reading it for backup, but no more retry "
 "allowed: "
 msgstr ""
 "ATTENTION ! Fichier modifié pendant sa sauvegarde, plus de nouvelle tentative"
 
-#: src/libdar/filtre.cpp:3774
+#: src/libdar/filtre.cpp:3719
 msgid "Dumping delta signature structure for saved file: "
 msgstr "Enregistrement de la signature delta pour le fichier : "
 
-#: src/libdar/filtre.cpp:3906
+#: src/libdar/filtre.cpp:3851
 msgid "Saving Extended Attributes for "
 msgstr "Sauvegarde des Attributs Étendus de "
 
-#: src/libdar/filtre.cpp:3941
+#: src/libdar/filtre.cpp:3886
 #, c-format
 msgid ""
 "Computed EA CRC for file %S differs from what was stored in the archive, "
@@ -4311,11 +4311,11 @@ msgstr ""
 "Le CRC calculé pour sur EA du fichier %S diffère de celui stocké dans "
 "l'archive, les EA de ce fichier sont probablement corrompus"
 
-#: src/libdar/filtre.cpp:3988
+#: src/libdar/filtre.cpp:3933
 msgid "Error saving Extended Attributes for "
 msgstr "Erreur lors de la sauvegarde des Attributs Étendus de "
 
-#: src/libdar/filtre.cpp:3992
+#: src/libdar/filtre.cpp:3937
 msgid ""
 "be advised that a CRC error will be reported for the EA of that file while "
 "sequentially reading the repaired archive"
@@ -4323,12 +4323,12 @@ msgstr ""
 "Nota bene : une erreur de CRC sera signalée pour les EA de ce fichier lors "
 "d'une lecture séquentielle de l'archive réparée"
 
-#: src/libdar/filtre.cpp:4026
+#: src/libdar/filtre.cpp:3971
 msgid "Saving Filesystem Specific Attributes for "
 msgstr ""
 "Sauvegarde des attributs spécifiques au système de fichier Étendus pour "
 
-#: src/libdar/filtre.cpp:4059
+#: src/libdar/filtre.cpp:4004
 #, c-format
 msgid ""
 "Computed FSA CRC for file %S differs from what was stored in the archive, "
@@ -4337,11 +4337,11 @@ msgstr ""
 "Le CRC calculé sur les FSA du fichier %S diffère de celui stocké dans "
 "l'archive, les FSA de ce fichier sont probablement corrompus"
 
-#: src/libdar/filtre.cpp:4104
+#: src/libdar/filtre.cpp:4049
 msgid "Error saving Filesystem Specific Attributes for "
 msgstr "Erreur lors de la sauvegarde des FSA de "
 
-#: src/libdar/filtre.cpp:4108
+#: src/libdar/filtre.cpp:4053
 msgid ""
 "be advised that a CRC error will be reported for the FSA of that file while "
 "sequentially reading the repaired archive"
@@ -4349,15 +4349,15 @@ msgstr ""
 "Nota bene : une erreur de CRC sera signalée pour les FSA de ce fichier lors "
 "d'une lecture séquentielle de l'archive réparée"
 
-#: src/libdar/filtre.cpp:4666
+#: src/libdar/filtre.cpp:4466
 msgid "Copying delta signature structure from the archive of reference: "
 msgstr "Copie des signature delta depuis l'archive de référence : "
 
-#: src/libdar/filtre.cpp:4696
+#: src/libdar/filtre.cpp:4496
 msgid "Calculating delta signature from filesystem: "
 msgstr "Calcul de signature delta à partir du système de fichiers : "
 
-#: src/libdar/filtre.cpp:4778
+#: src/libdar/filtre.cpp:4578
 #, c-format
 msgid ""
 "Furtive read mode requires either root permission and FOWNER capability, "
@@ -5417,13 +5417,13 @@ msgstr "Type de fichier inconnu ! Le nom du fichier est : "
 msgid "Error reading EA for "
 msgstr "Erreur lors de la lecture des AE pour "
 
-#: src/libdar/catalogue.cpp:150 src/libdar/catalogue.cpp:175
-#: src/libdar/catalogue.cpp:179 src/libdar/catalogue.cpp:196
-#: src/libdar/catalogue.cpp:198 src/libdar/cat_signature.cpp:72
+#: src/libdar/catalogue.cpp:149 src/libdar/catalogue.cpp:174
+#: src/libdar/catalogue.cpp:178 src/libdar/catalogue.cpp:195
+#: src/libdar/catalogue.cpp:197 src/libdar/cat_signature.cpp:72
 msgid "incoherent catalogue structure"
 msgstr "structure incohérente du catalogue"
 
-#: src/libdar/catalogue.cpp:188
+#: src/libdar/catalogue.cpp:187
 msgid ""
 "LAX MODE: catalogue label does not match archive label, as if it was an "
 "extracted catalogue, assuming data corruption occurred and fixing the "
@@ -5434,11 +5434,11 @@ msgstr ""
 "corruption a eu lieu et que le catalogue est une catalogue normal interne à "
 "l'archive"
 
-#: src/libdar/catalogue.cpp:244
+#: src/libdar/catalogue.cpp:243
 msgid "CRC failed for the catalogue"
 msgstr "Erreur de CRC lors de la lecture du catalogue"
 
-#: src/libdar/catalogue.cpp:246
+#: src/libdar/catalogue.cpp:245
 msgid ""
 "LAX MODE: CRC failed for catalogue, the archive contents is corrupted. This "
 "may even lead dar to see files in the archive that never existed, but this "
@@ -5450,35 +5450,35 @@ msgstr ""
 "n'ont jamais existé, mais conduira plus probablement à d'autres échecs lors "
 "de la restauration des fichiers. Doit-on poursuivre malgré tout ?"
 
-#: src/libdar/catalogue.cpp:285 src/libdar/catalogue.cpp:512
+#: src/libdar/catalogue.cpp:284 src/libdar/catalogue.cpp:641
 msgid "early memory release has completed, cannot read again"
 msgstr ""
 "la libération de mémoire par anticipation est effectuée, impossible de lire "
 "à nouveau"
 
-#: src/libdar/catalogue.cpp:306
+#: src/libdar/catalogue.cpp:305
 msgid "root does not have a parent directory"
 msgstr "la racine n'a pas de répertoire père"
 
-#: src/libdar/catalogue.cpp:356
+#: src/libdar/catalogue.cpp:355
 msgid "no current directory defined"
 msgstr "aucun répertoire courant défini"
 
-#: src/libdar/catalogue.cpp:362
+#: src/libdar/catalogue.cpp:361
 msgid "root directory has no parent directory"
 msgstr "la racine n'a pas de répertoire père"
 
-#: src/libdar/catalogue.cpp:388 src/libdar/catalogue.cpp:396
+#: src/libdar/catalogue.cpp:387 src/libdar/catalogue.cpp:395
 msgid "no current reading directory defined"
 msgstr "aucun répertoire courant défini pour la lecture"
 
-#: src/libdar/catalogue.cpp:480
+#: src/libdar/catalogue.cpp:479
 msgid "Cannot recurs in a non directory entry"
 msgstr ""
 "Impossible de poursuivre la récursion dans une entrée qui n'est pas un "
 "répertoire"
 
-#: src/libdar/catalogue.cpp:483
+#: src/libdar/catalogue.cpp:482
 msgid ""
 "The entry to recurs in does not exist, cannot add further entry to that "
 "absent subdirectory"
@@ -5486,11 +5486,11 @@ msgstr ""
 "L'entrée dans laquelle poursuivre la récursion n'existe pas. Impossible "
 "d'ajouter celle-ci à un répertoire absent"
 
-#: src/libdar/catalogue.cpp:557
+#: src/libdar/catalogue.cpp:686
 msgid "root has no parent directory"
 msgstr "la racine n'a pas de répertoire père"
 
-#: src/libdar/catalogue.cpp:720
+#: src/libdar/catalogue.cpp:849
 #, c-format
 msgid "Recording removed filed: %s"
 msgstr "Enregistrement de fichier supprimé: %s"
@@ -7547,43 +7547,43 @@ msgstr "Erreur de CRC sur l'entrée %S"
 msgid "Entry information CRC failure"
 msgstr "Erreur de CRC sur l'information d'une entrée dans la table de contenu"
 
-#: src/libdar/cat_entree.cpp:473
+#: src/libdar/cat_entree.cpp:538
 msgid "directory"
 msgstr "répertoire"
 
-#: src/libdar/cat_entree.cpp:477
+#: src/libdar/cat_entree.cpp:542
 msgid "hard linked inode"
 msgstr "inode liée en dur"
 
-#: src/libdar/cat_entree.cpp:479
+#: src/libdar/cat_entree.cpp:544
 msgid "plain file"
 msgstr "fichier plein"
 
-#: src/libdar/cat_entree.cpp:481
+#: src/libdar/cat_entree.cpp:546
 msgid "soft link"
 msgstr "lien symbolique"
 
-#: src/libdar/cat_entree.cpp:483
+#: src/libdar/cat_entree.cpp:548
 msgid "char device"
 msgstr "fichier spécial caractère"
 
-#: src/libdar/cat_entree.cpp:485
+#: src/libdar/cat_entree.cpp:550
 msgid "block device"
 msgstr "fichier spécial bloc"
 
-#: src/libdar/cat_entree.cpp:487
+#: src/libdar/cat_entree.cpp:552
 msgid "named pipe"
 msgstr "tube nommé"
 
-#: src/libdar/cat_entree.cpp:489
+#: src/libdar/cat_entree.cpp:554
 msgid "unix socket"
 msgstr "prise unix"
 
-#: src/libdar/cat_entree.cpp:491
+#: src/libdar/cat_entree.cpp:556
 msgid "deleted entry"
 msgstr "entrée supprimée"
 
-#: src/libdar/cat_entree.cpp:493
+#: src/libdar/cat_entree.cpp:558
 msgid "door inode"
 msgstr "inode Porte"
 
@@ -7949,7 +7949,7 @@ msgid ""
 "WARNING: slices %i to %i need to be rewritten! Pay attention if you moved "
 "those slices away, you should put them (or at least just the slice %i) back "
 "in place. Ready to continue?"
-msgstr ""
+msgstr "ATTENTION: les tranches de %i à %i doivent être ré-écrites ! Si elles ont été déplacées, elle doivent être remises en place (ou tout au moins la tranche %i). Prêt à continuer ? "
 
 #: src/libdar/sar.cpp:1421
 msgid "Finished writing to file "
@@ -7998,7 +7998,7 @@ msgstr ""
 "Erreur lors de la création du lien dur %s : %s\n"
 " Tentative de duplication de l'inode"
 
-#: src/libdar/filesystem_hard_link_write.cpp:292
+#: src/libdar/filesystem_hard_link_write.cpp:288
 #, c-format
 msgid ""
 "Error creating hard link : %s , the inode to link with [ %s ] has "
@@ -8007,7 +8007,7 @@ msgstr ""
 "Erreur lors de la création du lien dur : %s , l'inode à lier [ %s ] a "
 "disparue, elle va être recréée"
 
-#: src/libdar/filesystem_hard_link_write.cpp:299
+#: src/libdar/filesystem_hard_link_write.cpp:304
 #, c-format
 msgid ""
 "Error creating hard link : %s , the inode to link with [ %s ] is not "
@@ -8016,11 +8016,11 @@ msgstr ""
 "Erreur lors de la création du lien dur : %s , l'inode à lier [ %s ] n'est "
 "pas présente, le lien dur ne peut pas être restauré"
 
-#: src/libdar/filesystem_hard_link_write.cpp:371
+#: src/libdar/filesystem_hard_link_write.cpp:376
 msgid "Bad CRC, data corruption occurred"
 msgstr "Mauvais CRC, une corruption des données a eu lieu"
 
-#: src/libdar/filesystem_hard_link_write.cpp:432
+#: src/libdar/filesystem_hard_link_write.cpp:437
 #, c-format
 msgid ""
 "error restoring Unix socket %s, path too long to be stored properly, socket "
@@ -8029,19 +8029,19 @@ msgstr ""
 "Erreur de création de la prise Unix %s: chemin trop long, la prise sera crée "
 "comme %s, OK ?"
 
-#: src/libdar/filesystem_hard_link_write.cpp:434
+#: src/libdar/filesystem_hard_link_write.cpp:439
 msgid "Error creating Unix socket file: "
 msgstr "Erreur lors de la création de la prise Unix : "
 
-#: src/libdar/filesystem_hard_link_write.cpp:454
+#: src/libdar/filesystem_hard_link_write.cpp:459
 msgid "Could not create inode: "
 msgstr "Création d'une inode impossible : "
 
-#: src/libdar/filesystem_hard_link_write.cpp:456
+#: src/libdar/filesystem_hard_link_write.cpp:461
 msgid "Cannot create inode: "
 msgstr "Création d'une inode impossible : "
 
-#: src/libdar/filesystem_hard_link_write.cpp:456
+#: src/libdar/filesystem_hard_link_write.cpp:461
 msgid " Ready to continue ?"
 msgstr " Prêt à continuer ?"
 
@@ -8354,6 +8354,15 @@ msgid "incoherent compressed block structure, compressed data corruption"
 msgstr ""
 "structure de bloc compressé incohérent, corruption dans de données "
 "compressées"
+
+#: src/libdar/cat_nomme.cpp:48
+#, c-format
+msgid "Invalide file name %S found in archive"
+msgstr "Nom de fichier invalide trouvé dans l'archive: %S"
+
+#: src/libdar/cat_nomme.cpp:51
+msgid "Invalide empty file name found in archive"
+msgstr "Nom de fichier invalide (chaine vide) trouvé dans l'archive"
 
 #: src/libdar/list_entry.cpp:50
 msgid "[DIRTY]"
@@ -9281,7 +9290,7 @@ msgstr ""
 msgid "missing data to build a cat_directory"
 msgstr "il manque des données pour construire un répertoire"
 
-#: src/libdar/cat_directory.cpp:530
+#: src/libdar/cat_directory.cpp:550
 #, c-format
 msgid "Cannot remove nonexistent entry %S from catalogue"
 msgstr "Ne peut pas supprimer l'entrée %S du catalogue car elle n'y existe pas"
