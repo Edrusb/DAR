@@ -7949,7 +7949,10 @@ msgid ""
 "WARNING: slices %i to %i need to be rewritten! Pay attention if you moved "
 "those slices away, you should put them (or at least just the slice %i) back "
 "in place. Ready to continue?"
-msgstr "ATTENTION: les tranches de %i à %i doivent être ré-écrites ! Si elles ont été déplacées, elle doivent être remises en place (ou tout au moins la tranche %i). Prêt à continuer ? "
+msgstr ""
+"ATTENTION: les tranches de %i à %i doivent être ré-écrites ! Si elles ont "
+"été déplacées, elle doivent être remises en place (ou tout au moins la "
+"tranche %i). Prêt à continuer ? "
 
 #: src/libdar/sar.cpp:1421
 msgid "Finished writing to file "
