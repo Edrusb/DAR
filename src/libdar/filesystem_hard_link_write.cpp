@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -285,12 +285,17 @@ namespace libdar
 			    case ENOENT:  // path to the hard link to create does not exit
 				if(ref_mir->get_inode()->get_saved_status() == saved_status::saved)
 				{
+				    string msg = tools_printf(gettext("Error creating hard link : %s , the inode to link with [ %s ] has disappeared, re-creating it"),
+							      name, old);
+
+					// the message needs to be built before clear_corres_if_pointing_to() be called
+					// as old will not be available after that call and it is need to build the message
+
 				    create_file = true;
 				    clear_corres_if_pointing_to(ref_mir->get_etiquette(), old); // always succeeds as the etiquette points to "old"
 					// need to remove this entry to be able
 					// to restore EA for other copies
-				    get_ui().message(tools_printf(gettext("Error creating hard link : %s , the inode to link with [ %s ] has disappeared, re-creating it"),
-								  name, old));
+				    get_ui().message(msg);
 
 				}
 				else

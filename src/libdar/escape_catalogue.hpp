@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -97,7 +97,6 @@ namespace libdar
 	virtual void set_in_place(const path & arg) override;
 	virtual void clear_in_place() override;
 
-
     private:
 	enum state
 	{
@@ -113,7 +112,6 @@ namespace libdar
 	header_version x_ver;
 	std::list<signator> known_sig;
 	bool x_lax;
-	std::map <infinint, cat_etoile *> corres;
         state status;
 	std::string last_added_name;///< last entry added to catalogue during a read() operation (to be able to remove_in_current_add()
 	catalogue *cat_det;         ///< holds the final catalogue's detruit objects when no more file can be read from the archive

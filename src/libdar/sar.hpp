@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -61,19 +61,17 @@ namespace libdar
 	    /// \param[in] dialog is for user interation (such a requesting a slice and pausing
 	    /// between slices)
 	    /// \param[in] base_name is the basename of all slices of the set (it will be added
-	    /// the ".<slice numer>.extension" to form a filename
+	    /// the ".slice number.extension" to form a filename
 	    /// \param[in] extension is the extension of slice's filenames
 	    /// \param[in] where defines where to store or where are stored slices
 	    /// the last slice else it will try starting from the first
 	    /// \param[in] x_min_digits is the minimum number of digits the slices number is
 	    /// stored with in the filename
 	    /// \param[in] sequential_read to be set to true for sequential reading
-	    /// \param[in] header_from_external, if not nullptr, use the provided slice header
+	    /// \param[in] header_from_external if not nullptr, use the provided slice header
 	    /// instead of the information available from the archive slices. This avoids having to read
 	    /// the first or last slice first, though all slice read should have the same slice header
 	    /// as the one provided from external (isolated catalogue)
-	    /// \param[in] all_slices_header_size common size of all header size in slices of the archive when
-	    /// an external header is provided (header_from_external != nullptr), else this parameter is ignored
 	    /// \param[in] lax if set to true will try workaround problems that would otherwise
 	    /// lead the operation to fail
 	    /// \param[in] execute is the command to execute before trying to open each slice
@@ -203,7 +201,7 @@ namespace libdar
         bool opt_warn_overwrite;     ///<  a warning must be issued before overwriting a slice
         bool opt_allow_overwrite;    ///< is slice overwriting allowed
 	    //
-        infinint pause;              ///< do we pause between slices
+        infinint pause;              ///< do we pause between slices (0 for no pause) and at which frequency we pause (every "pause" slice)
 	bool lax;                    ///< whether to try to go further reading problems
 	infinint to_read_ahead;      ///< amount of data to read ahead for next slices
 	bool seq_read;               ///< whether sequential read has been requested
@@ -228,7 +226,8 @@ namespace libdar
 	void fetch_slicing() const;
 	bool check_header(const slice_header & ref,   ///< check header compatibility with other slices and record it as reference first slice opened
 			  const std::string & fic,    ///< must be either an empty string when the header is provided from an isolated catalogue or slice filename it has been fetched from
-			  const infinint & slice_num);///< the slice number where from the header has ebeen taken
+			  const infinint & slice_num  ///< the slice number where from the header has ebeen taken
+	    );
             // function to lauch the eventually existing command to execute after/before each slice
         void hook_execute(const infinint &num);
     };

@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -202,7 +202,16 @@ namespace libdar
     shell_interaction::~shell_interaction()
     {
 	if(has_terminal)
-	    set_term_mod(m_initial);
+	{
+	    try
+	    {
+		set_term_mod(m_initial);
+	    }
+	    catch(...)
+	    {
+		    // avoiding throwing exception from a destuctor
+	    }
+	}
 
 	if(input >= 0)
 	{

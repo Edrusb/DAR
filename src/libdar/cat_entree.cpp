@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -240,6 +240,71 @@ namespace libdar
 	if(ret != nullptr)
 	    stats.add(ret);
         return ret;
+    }
+
+    void cat_entree::del_mirage(const cat_entree* ref, std::map <infinint, cat_etoile*> & corres)
+    {
+	const cat_mirage* ref_m = dynamic_cast<const cat_mirage*>(ref);
+	const cat_directory* ref_d = dynamic_cast<const cat_directory*>(ref);
+
+	if(ref_m != nullptr)
+	{
+	    if(ref_m->get_etoile_ref_count() == 0)
+		throw SRC_BUG; // count should be >= 1
+
+	    if(ref_m->get_etoile_ref_count() == 1)
+	    {
+		    // we must remove the corresponding entry from corres
+
+		map<infinint, cat_etoile*>::iterator it = corres.find(ref_m->get_etiquette());
+
+		    // sanity check
+		const cat_inode *ptr_ino = ref_m->get_inode();
+		if(ptr_ino == nullptr)
+		    throw SRC_BUG;
+
+		if(it != corres.end())
+		    corres.erase(it);
+		else
+		    throw SRC_BUG;
+		    // the cat_etoile/etiquette pair should be found in corres
+		    // as added by the previous call to cat_entree::read()
+	    }
+	}
+
+	if(ref_d != nullptr)
+	{
+	    map<infinint, infinint> tiquettes;
+	    map<infinint, infinint>::iterator ut;
+
+		// updating corres_copy with hard_link that will be destroyed due to directory deletion
+	    tiquettes.clear();
+	    ref_d->get_etiquettes_found_in_tree(tiquettes);
+	    ut = tiquettes.begin();
+	    while(ut != tiquettes.end())
+	    {
+		map<infinint, cat_etoile *>::iterator it = corres.find(ut->first);
+
+		if(it == corres.end())
+		    throw SRC_BUG; // unknown etiquettes found in directory tree
+
+		if(it->second == nullptr)
+		    throw SRC_BUG;
+
+		if(it->second->get_ref_count() < ut->second)
+		    throw SRC_BUG;
+		    // more reference found in directory tree toward this cat_etoile than
+		    // this cat_etoile is aware of !
+
+		if(it->second->get_ref_count() == ut->second)
+			// this cat_etoile will disapear because all its reference are located
+			// in the directory tree we are about to remove, we must clean this
+			// entry from corres_copy
+		    corres.erase(it);
+
+		++ut;
+	    }
+	}
     }
 
     cat_entree::cat_entree(const smart_pointer<pile_descriptor> & x_pdesc, bool small, saved_status val): xsaved(val)

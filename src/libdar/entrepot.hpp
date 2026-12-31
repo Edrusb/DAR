@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -135,10 +135,6 @@ namespace libdar
 	virtual std::shared_ptr<user_interaction> get_current_user_interaction() const { return std::shared_ptr<user_interaction>(); };
 
 	    /// routines to read existing files in the current directory (see set_location() / set_root() methods)
-
-	    /// \param[in] dir_details, if set to true, use read_dir_next() with the isdir argument, else
-	    /// use the read_dir_next() with a single argument. By default and for backward compatibility
-	    /// dir_details is set to false.
 	virtual void read_dir_reset() const = 0;
 
 	    /// read the next filename of the current directory

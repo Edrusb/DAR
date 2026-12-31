@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -630,11 +630,12 @@ namespace libdar
 
     void cache::release_buffer()
     {
-	if(buffer == nullptr)
-	    throw SRC_BUG;
+	if(buffer != nullptr)
+	{
+	    delete [] buffer;
+	    buffer = nullptr;
+	}
 
-	delete [] buffer;
-	buffer = nullptr;
 	size = 0;
 	half = 0;
 	ref = nullptr; // we don't own and thus don't have to delete this object

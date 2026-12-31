@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -124,7 +124,6 @@ namespace libdar
 	string tmp;
 	saved_status st;
 	unsigned char base;
-	map <infinint, cat_etoile *> corres;
 	crc *calc_crc = nullptr;
 	crc *read_crc = nullptr;
 	contenu = nullptr;
@@ -386,7 +385,7 @@ namespace libdar
     {
 	if(current_read == nullptr)
 	    throw Erange(gettext("no current reading directory defined"));
-	current_read->remove(name);
+	current_read->remove(name, & get_hard_link_map());
     }
 
 
@@ -406,7 +405,7 @@ namespace libdar
 	    current_read = current_read->get_parent();
 	    if(current_read == nullptr)
 		throw SRC_BUG;
-	    current_read->remove(name);
+	    current_read->remove(name, & get_hard_link_map());
 	}
     }
 
@@ -450,7 +449,7 @@ namespace libdar
 
 	    if(n == nullptr)
 		throw SRC_BUG; // unknown type neither "cat_eod" nor "cat_nomme"
-	    current_add->add_children(n);
+	    current_add->add_children(n, & get_hard_link_map());
 	    if(t != nullptr) // ref is a directory
 		current_add = t;
 	    if(addtostats)
@@ -496,14 +495,144 @@ namespace libdar
     {
 	if(current_read == nullptr)
 	    throw SRC_BUG; // current read directory does not exists
-	current_read->add_children(ref);
+	current_read->add_children(ref, & get_hard_link_map());
     }
 
     void catalogue::remove_in_current_add(const string & name)
     {
 	if(current_add == nullptr)
 	    throw SRC_BUG;
-	current_add->remove(name);
+	current_add->remove(name, & get_hard_link_map());
+    }
+
+    cat_entree* catalogue::make_clone_to_add(const cat_nomme *ref,
+					     const infinint & etiquette_offset)
+    {
+	cat_entree *dolly = nullptr; // will be the address of the cloned object
+	string the_name;
+	const cat_mirage *ref_mir = dynamic_cast<const cat_mirage *>(ref);
+
+	if(ref == nullptr)
+	    throw SRC_BUG;
+
+	the_name = ref->get_name();
+
+	if(ref_mir != nullptr) // this is hard linked inode
+	{
+		// check whether this is the first time we see this file (in list of file covered by the file masks)
+	    map <infinint, cat_etoile *>::iterator it = corres.find(ref_mir->get_etiquette() + etiquette_offset);
+	    if(it == corres.end()) // this inode has not been yet recorded in the resulting archive
+	    {
+		cat_etoile *filante = nullptr;
+		dolly = ref_mir->get_inode()->clone(); // we must clone the attached inode
+		try
+		{
+		    cat_inode *dollinode = dynamic_cast<cat_inode *>(dolly);
+
+		    if(dollinode == nullptr)
+			throw Ememory();
+
+		    infinint shift_etiquette = ref_mir->get_etiquette() + etiquette_offset;
+		    filante = new (nothrow) cat_etoile(dollinode, shift_etiquette);
+		    if(filante == nullptr)
+			throw Ememory();
+		    try
+		    {
+			dolly = nullptr; // the inode is now managed by filante
+			dolly = new (nothrow) cat_mirage(the_name, filante);
+			if(dolly == nullptr)
+			    throw Ememory();
+			try
+			{
+			    corres[shift_etiquette] = filante; // we now record this file_etiquette in the map of already enrolled hard_link sets
+			}
+			catch(...)
+			{
+			    filante = nullptr; // now managed by the cat_mirage pointed to by dolly
+			    throw;
+			}
+		    }
+		    catch(...)
+		    {
+			if(filante != nullptr)
+			{
+			    delete filante;
+			    filante = nullptr;
+			}
+			throw;
+		    }
+		}
+		catch(...)
+		{
+		    if(dolly != nullptr)
+		    {
+			delete dolly;
+			dolly = nullptr;
+		    }
+		    throw;
+		}
+	    }
+	    else // already added to archive
+		dolly = new (nothrow) cat_mirage(the_name, it->second); // we make a new cat_mirage pointing to the cat_etoile already involved in the catalogue under construction
+	}
+	else // not a hard_link file
+	    dolly = ref->clone();  // we just clone the entry
+
+	if(dolly == nullptr)
+	    throw Ememory();
+
+	return dolly;
+    }
+
+
+    void catalogue::remove_clone_to_add(const cat_entree *clone)
+    {
+	cat_entree::del_mirage(clone, corres);
+    }
+
+    void catalogue::normalize_link_base()
+    {
+	infinint max_val = 0;
+	map<infinint, cat_etoile *>::iterator it, ut;
+	infinint num_etoile = corres.size();
+	infinint search = 0;
+
+	    // first pass, looking highest etiquette number
+
+	for(it = corres.begin(); it != corres.end(); ++it)
+	{
+	    if(it->first > max_val)
+		max_val = it->first;
+	}
+
+	    // second pass, looking for holes and moving highest value to fill the gap in
+
+	while(search < num_etoile)
+	{
+	    it = corres.find(search);
+	    if(it == corres.end())
+	    {
+		    // unused etiquette value, looking for the higest value
+		do
+		{
+		    if(max_val <= search)
+			throw SRC_BUG; // num_etoile > 0, but we cannot find a cat_etoile to move into the hole
+		    ut = corres.find(max_val);
+		    --max_val;
+		}
+		while(ut == corres.end());
+
+		    // we can now renumber cat_etoile tmp from max_val to search
+
+		cat_etoile *tmp = ut->second;
+		if(tmp == nullptr)
+		    throw SRC_BUG;
+		tmp->change_etiquette(search);
+		corres.erase(ut);
+		corres[search] = tmp;
+	    }
+	    ++search;
+	}
     }
 
     void catalogue::reset_compare() const
@@ -693,7 +822,7 @@ namespace libdar
 			get_ui().message(tools_printf(gettext("Recording removed filed: %s"),
 						      (fs_root + curdir).display().c_str()));
 		    }
-		    current->add_children(det_tmp);
+		    current->add_children(det_tmp, & get_hard_link_map());
 		}
 		catch(...)
 		{
@@ -845,7 +974,7 @@ namespace libdar
 
 				// adding it to the catalogue
 
-			    current->add_children(clo_mir);
+			    current->add_children(clo_mir, & get_hard_link_map());
 
 			}
 			catch(...)
@@ -862,7 +991,7 @@ namespace libdar
 		    {
 			    // adding it to the catalogue
 
-			current->add_children(clo_ino);
+			current->add_children(clo_ino, & get_hard_link_map());
 			clo_ent = nullptr; // object now managed by the current catalogue
 		    }
 
@@ -938,7 +1067,7 @@ namespace libdar
 		    ptr->reset_read_children();
 		}
 		else if(e_det == nullptr)
-		    ptr->remove(e->get_name());
+		    ptr->remove(e->get_name(), & get_hard_link_map());
 	    }
 	    else // finished reading the current directory
 	    {
@@ -946,7 +1075,7 @@ namespace libdar
 
 		if(parent != nullptr && !ptr->has_children())
 		{
-		    parent->remove(ptr->get_name());
+		    parent->remove(ptr->get_name(), & get_hard_link_map());
 		    ptr = parent;
 		}
 		else

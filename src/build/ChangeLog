@@ -25,6 +25,23 @@ from 2.8.x to 2.9.0
   recreate the isolated catalogues after an archive has been re-sliced
   using dar_xform.
 
+from 2.8.6 to 2.8.7
+- fixed a bug met when pause is asked every N slices an a file has to be
+  re-saved (bad compression ratio or file changed at the time it was read
+  for backup). This bug let dar to issue a message about a slice M being
+  completed before waiting for the user to resume the backup process, while
+  M was not a multiple of N, as it should.
+- fixed three different used-after-free cases when a hand-modified (but
+  invalid) archive is read by libdar in sequential-read mode. A normally
+  generated archive or backup does not lead to these issues, nor that type
+  of specially crafted archive/backup does in normal mode (without
+  --sequential-read option).
+- fixed display bug met when restoring with -f and -w options a hard-linked
+  inode appearing in two different directories under the same name.
+- fixed bug met when a specially crafted archive leads Dy attempting to
+  restore data outside the -R given path.
+- exposing additional methods of class archive_summary to python binding.
+
 from 2.8.5 to 2.8.6
 - fixing bug met when restoring backup in dry-run mode (--empty option)
   where dar inappropriately tries to set file-system specific attributes
@@ -49,15 +66,6 @@ from 2.8.5 to 2.8.6
   waits for an answer.
 - Dar now fails if an overwriting policy (-/ option) is used with -Q
   option and without the -w one.
-- added the slicer.py DUC script to let dar pause when the disk space
-  is not sufficient to store the next slice. This was added to address
-  the need to store a very large backup over a set of disks of variable
-  capacity: Using a slice size of, let's 1/10 or even 1/1000 of the size
-  of the smallest disk, let dar pause only at each disk boundary whatever
-  its size is without wasting much disk space (the overhead of a slice is
-  about 100 bytes, this is more the number of slices per directly that
-  could put pressure on the file-system), and without having to do the
-  math about the greatest common divisor of disks capacities.
 
 from 2.8.4 to 2.8.5
 - fixing bug of one-hour-shift in non-daylight saving months for

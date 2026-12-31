@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -333,7 +333,8 @@ namespace libdar
 	}
     }
 
-    void cat_directory::add_children(cat_nomme *r)
+    void cat_directory::add_children(cat_nomme *r,
+				     std::map<infinint, cat_etoile*> *corres)
     {
 	cat_directory *d = dynamic_cast<cat_directory *>(r);
 	const cat_nomme *ancien_nomme;
@@ -343,35 +344,53 @@ namespace libdar
 
 	if(search_children(r->get_name(), ancien_nomme))  // same entry already present
 	{
-	    const cat_directory *a_dir = dynamic_cast<const cat_directory *>(ancien_nomme);
+	    const cat_directory* a_dir = dynamic_cast<const cat_directory*>(ancien_nomme);
+	    cat_directory* nc_a_dir = const_cast<cat_directory*>(a_dir);
 
-	    if(a_dir != nullptr && d != nullptr) // both directories : merging them
+	    if(a_dir != nc_a_dir)
+		throw SRC_BUG;
+
+	    if(nc_a_dir != nullptr && d != nullptr) // both directories : merging them
 	    {
-		a_dir = d; // updates the inode part, does not touch the cat_directory specific part as defined in the cat_directory::operator =
-		deque<cat_nomme *>::iterator xit = d->ordered_fils.begin();
-		while(xit != d->ordered_fils.end())
+		    // both are directories
+
+		    // we move the subdirectory of the current entry to
+		    // the one that has to be added:
+
+		deque<cat_nomme *>::iterator xit = nc_a_dir->ordered_fils.begin();
+		while(xit != nc_a_dir->ordered_fils.end())
 		{
-		    const_cast<cat_directory *>(a_dir)->add_children(*xit);
+		    d->add_children(*xit, corres);
 		    ++xit;
 		}
 
 		    // need to clear the lists of objects before destroying the cat_directory objects itself
-		    // to avoid the destructor destroyed the director children that have been merged to the a_dir cat_directory
+		    // to avoid the destructor destroying the directory children that have been merged to the
+		    // new cat_directory children
 #ifdef LIBDAR_FAST_DIR
-		d->fils.clear();
+		nc_a_dir->fils.clear();
 #endif
-		d->ordered_fils.clear();
-		delete r;
-		r = nullptr;
-		d = nullptr;
+		nc_a_dir->ordered_fils.clear();
+
+		    // now we remove the old directory entry as its content has been moved to 'd'
+		remove(nc_a_dir->get_name(), corres);
+		nc_a_dir = nullptr;
+		a_dir = nullptr;
+		ancien_nomme = nullptr;
+
+		    // and adding the new directory entry in place of the old one
+#ifdef LIBDAR_FAST_DIR
+		fils[r->get_name()] = r;
+#endif
+		ordered_fils.push_back(r);
 	    }
-	    else // not directories: removing and replacing old entry
+	    else // not both directories: removing and replacing old entry
 	    {
 		if(ancien_nomme == nullptr)
 		    throw SRC_BUG;
 
 		    // removing the old object
-		remove(ancien_nomme->get_name());
+		remove(ancien_nomme->get_name(), corres);
 		ancien_nomme = nullptr;
 
 		    // adding the new object
@@ -517,7 +536,8 @@ namespace libdar
 	return found_last_read;
     }
 
-    void cat_directory::remove(const string & name)
+    void cat_directory::remove(const string & name,
+			       std::map<infinint, cat_etoile*> *corres)
     {
 
 	    // locating old object in ordered_fils
@@ -547,8 +567,12 @@ namespace libdar
 	fils.erase(ut);
 #endif
 
-	    // recording the address of the object to remove
+	    // recording the address of the object to remove from cat_directory lists and to delete right after that
 	cat_nomme *obj = *ot;
+
+	    // updating the corres map if this is the last mirage pointing to its cat_etoile
+	if(corres != nullptr)
+	    cat_entree::del_mirage(obj, *corres);
 
 	    // removing its reference from ordered_fils
 	    // and having "it" pointing to the entry following the
@@ -561,6 +585,7 @@ namespace libdar
 		// and have 'it' pointing to it again after the call to erase()
 	    cat_nomme* it_points_to = (it == ordered_fils.end()) ? nullptr : *it;
 
+		// this removes the entry in the ordered list, but the object (*obj) is still allocated
 	    (void)ordered_fils.erase(ot);
 
 	    if(it_points_to == nullptr)
@@ -606,12 +631,12 @@ namespace libdar
 		if(ncst_ref_dir == nullptr)
 		    throw SRC_BUG;
 		if(ncst_ref_dir->remove_all_except_mirages())
-		    remove(name);
+		    remove(name, nullptr);
 		return; // directory case treated
 	    }
 
 		// not a mirage nor a directory, we can remove it unconditionaly
-	    remove(name);
+	    remove(name, nullptr);
 	}
 	else
 	    throw SRC_BUG;
@@ -1022,7 +1047,7 @@ namespace libdar
 		sub_ret = tmp_dir->remove_all_except_mirages();
 		if(sub_ret)
 		{
-		    remove(ordered_fils[cur]->get_name());
+		    remove(ordered_fils[cur]->get_name(), nullptr);
 			// we do not increment cur as
 			// in the current position now
 			// resides the next entry
@@ -1044,7 +1069,7 @@ namespace libdar
 
 		// *it does not point to a cat_mirage nor a cat_directory
 		// we can remove it
-	    remove(ordered_fils[cur]->get_name());
+	    remove(ordered_fils[cur]->get_name(), nullptr);
 		// we do not increment "cur"
 	}
 

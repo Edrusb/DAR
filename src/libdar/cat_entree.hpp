@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -79,6 +79,15 @@ namespace libdar
 				bool lax,
 				bool only_detruit,
 				bool small);
+
+	    /// update the corres map when a mirage is about to be destroy
+
+	    /// \note when the mirage is the last survivor pointing to a given cat_etoile
+	    /// this cat_etoile will be destroyed and the corres map must not keep a pointer
+	    /// to it.
+	    /// \note this is recursive, if the provided entry is a cat_directory all cat_mirage
+	    /// found in that directory tree are de-referenced from the corres map
+	static void del_mirage(const cat_entree* ref, std::map <infinint, cat_etoile*> & corres);
 
 	    /// setup an object when read from filesystem
 	cat_entree(saved_status val): xsaved(val) {};

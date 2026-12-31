@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -41,6 +41,14 @@ namespace libdar
 	    tools_read_string(*(pdesc->esc), xname);
 	else
 	    tools_read_string(*(pdesc->stack), xname);
+
+	    // sanity checks
+
+	if(xname == "." || xname == "..")
+	    throw Erange(tools_printf(gettext("Invalide file name %S found in archive"), &xname));
+
+	if(xname == "")
+	    throw Erange(gettext("Invalide empty file name found in archive"));
     }
 
     bool cat_nomme::operator == (const cat_entree & ref) const

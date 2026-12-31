@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -169,7 +169,7 @@ namespace libdar
 	    /// setup and write down the slice information
 	    /// \param[in] internal_name internal name to use (ignored in read-mode)
 	    /// \param[in] data_name name associated to the data
-	    /// \param[in] format version to use (ignored in read-mode)
+	    /// \param[in] old_sar whether we should follow old sar format (07 format compatible)
 	    /// \note this setup also includes the offset field
 	void init_write(const label & internal_name,
 			const label & data_name,

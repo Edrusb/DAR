@@ -1,3 +1,11 @@
+version 2.8.7
+--------------
+Thanks to "moppf" at github for bug report. Thanks to Fernando Mata Cano
+for having reported three use-after-free weaknesses in the sequential-read
+mode when dar reads some specially crafted (but invalid) archives. He also
+reported the problem about another type of specially crafted archive leading
+dar to attempt restoring data outside the -R given path.
+
 version 2.8.6
 --------------
 Thanks to Jim Avera for bug report

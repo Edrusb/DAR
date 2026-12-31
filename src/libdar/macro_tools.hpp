@@ -1,6 +1,6 @@
 /*********************************************************************/
 // dar - disk archive - a backup/restoration program
-// Copyright (C) 2002-2026 Denis Corbin
+// Copyright (C) 2002-2027 Denis Corbin
 //
 // This program is free software; you can redistribute it and/or
 // modify it under the terms of the GNU General Public License
@@ -181,7 +181,7 @@ namespace libdar
 	/// \param[in]  ref_header if not nullptr the pointed to slice header will be stored in the header/trailer version of the archive
 	/// \param[in]  ref_last_slice must be set if and only if ref_header is not nullptr
 	/// \param[in]  ref_version if not nullptr the pointed to header_version will be stored in header/trailer as header of the reference archive (islotation context)
-	/// \paral[in]  ref_second_terminateur_offset if not null this offset will be stored in the header/trailer as offset of the reference archive (isolation context)
+	/// \param[in]  ref_second_terminateur_offset if not null this offset will be stored in the header/trailer as offset of the reference archive (isolation context)
 	/// \param[in]  sauv_path_t where to create the archive
 	/// \param[in]  filename archive base name
 	/// \param[in]  extension archive extension
