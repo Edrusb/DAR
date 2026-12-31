@@ -99,7 +99,7 @@ namespace libdar
 
 
 	    /// inherited from class mask
-	virtual bool is_covered(const std::string & expression) const;
+	virtual bool is_covered(const std::string & expression) const override;
 
 
 	    /// inherited from class mask
